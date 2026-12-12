@@ -342,8 +342,8 @@
   }
   .led-bezel svg {
     width: 100%;
-    max-width: 215px;
-    height: 36px;
+    max-width: 218px;
+    height: auto;
     display: block;
   }
   .console-status {
@@ -976,8 +976,7 @@
         </svg>
       </div>
       <div class="brand-info">
-        <h2>VERSTELL // SYSTEM-01</h2>
-        <p>STREAM OVERLAYS ENGINE</p>
+        <h2>VERSTELL STREAM OVERLAYS ENGINE // SYSTEM-01</h2>
       </div>
     </div>
 
@@ -1055,7 +1054,7 @@
     <!-- 7-сегментные LED-часы -->
     <div class="hw-panel clock-module">
       <div class="led-bezel">
-        <svg id="seven-seg-clock" viewBox="0 0 236 42" aria-label="Системные часы"></svg>
+        <svg id="seven-seg-clock" viewBox="0 0 217 44" aria-label="Системные часы"></svg>
       </div>
       <div class="console-status"><span class="dot"></span><span>[• CONSOLE ONLINE // TWITCH FEED]</span></div>
     </div>
@@ -1125,7 +1124,7 @@
 
               <div class="crt-overlay-fx"></div>
               <a class="demo-popout" href="./snow/?bg=1&demo=1" target="_blank" rel="noopener">Открыть демо ↗</a>
-              <iframe src="./snow/?demo=1" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
+              <iframe src="./snow/?demo=1&bg=0" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
             </div>
           </div>
         </div>
@@ -1349,24 +1348,24 @@
     '9': [1,1,1,1,0,1,1]
   };
   const SEG_POLYS = [
-    "4,2 22,2 19,6 7,6",        // top
-    "23,3 26,6 24,19 20,17 21,7", // top-right
-    "24,22 22,36 19,39 18,34 20,24", // bot-right
-    "4,40 20,40 17,36 7,36",    // bottom
-    "2,22 6,24 5,34 2,38 0,35", // bot-left
-    "4,4 7,7 6,17 2,19 2,7",    // top-left
-    "4,20 7,18 19,18 22,20 19,22 7,22" // middle
+    "2.3,2.4 4.6,0.1 21.4,0.1 23.7,2.4 21.4,4.7 4.6,4.7",       // a: top
+    "23.7,3.4 26,5.7 26,16.3 23.7,18.6 21.4,16.3 21.4,5.7",     // b: top-right
+    "23.7,21.4 26,23.7 26,34.3 23.7,36.6 21.4,34.3 21.4,23.7",  // c: bot-right
+    "2.3,37.6 4.6,35.3 21.4,35.3 23.7,37.6 21.4,39.9 4.6,39.9", // d: bottom
+    "2.3,21.4 4.6,23.7 4.6,34.3 2.3,36.6 0,34.3 0,23.7",        // e: bot-left
+    "2.3,3.4 4.6,5.7 4.6,16.3 2.3,18.6 0,16.3 0,5.7",           // f: top-left
+    "2.3,20 4.6,17.7 21.4,17.7 23.7,20 21.4,22.3 4.6,22.3"      // g: middle
   ];
 
   const renderLedTime = () => {
     const str = new Date().toTimeString().slice(0, 8);
-    const offsets = [4, 36, 78, 110, 152, 184];
+    const offsets = [2, 35, 79, 112, 156, 189];
     const chars = [str[0], str[1], str[3], str[4], str[6], str[7]];
     let html = `<defs><filter id="ledGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 
     chars.forEach((ch, idx) => {
       const active = SEG_MAP[ch] || [0,0,0,0,0,0,0];
-      html += `<g transform="translate(${offsets[idx]}, 0)">`;
+      html += `<g transform="translate(${offsets[idx]}, 2)">`;
       SEG_POLYS.forEach((pts, sIdx) => {
         if (active[sIdx]) {
           html += `<polygon points="${pts}" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
@@ -1378,9 +1377,9 @@
     });
 
     // Двоеточия
-    [69, 143].forEach(cx => {
-      html += `<circle cx="${cx}" cy="14" r="2.3" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
-      html += `<circle cx="${cx}" cy="28" r="2.3" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
+    [70, 147].forEach(cx => {
+      html += `<circle cx="${cx}" cy="15" r="2.6" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
+      html += `<circle cx="${cx}" cy="29" r="2.6" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
     });
 
     clockSvg.innerHTML = html;
@@ -1388,21 +1387,89 @@
   renderLedTime();
   setInterval(renderLedTime, 1000);
 
-  // 2. Переключение подложки CRT-монитора
+  // 2. Нестандартный звук нажатия клавиш (Web Audio, живой синтез)
+  let audioCtx = null;
+  const ensureAudio = () => {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  };
+
+  // Слоёный «аппаратный» клак: шумовой удар + падающий тон + дребезг пружины
+  const playKeySound = () => {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    // (1) Шумовой «стук» корпуса через полосовой фильтр
+    const nLen = 0.05;
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * nLen), ctx.sampleRate);
+    const nd = buf.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) {
+      nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nd.length, 2.6);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 2100;
+    bp.Q.value = 1.2;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.42;
+    noise.connect(bp).connect(ng).connect(ctx.destination);
+    noise.start(t);
+
+    // (2) Механический «клик» — треугольник с резким падением тона
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(920, t);
+    osc.frequency.exponentialRampToValueAtTime(210, t + 0.06);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.exponentialRampToValueAtTime(0.16, t + 0.004);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    osc.connect(og).connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.1);
+
+    // (3) Металлический «звон» пружины — вибрирующая синусоида
+    const ring = ctx.createOscillator();
+    ring.type = 'sine';
+    ring.frequency.setValueAtTime(1580, t);
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 64;
+    const lfoG = ctx.createGain();
+    lfoG.gain.value = 95;
+    lfo.connect(lfoG).connect(ring.frequency);
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(0.0001, t);
+    rg.gain.exponentialRampToValueAtTime(0.055, t + 0.005);
+    rg.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    ring.connect(rg).connect(ctx.destination);
+    ring.start(t); ring.stop(t + 0.18);
+    lfo.start(t); lfo.stop(t + 0.18);
+  };
+
+  // 3. Переключение подложки CRT-монитора
   const crtGlass = document.getElementById('crt-glass');
   document.querySelectorAll('.bg-toggle').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.bg-toggle').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       crtGlass.className = 'crt-glass ' + btn.dataset.bg;
+      playKeySound();
     });
   });
 
-  // 3. Интерактивные клавиши пульта и симулятор чата
+  // 4. Интерактивные клавиши пульта и симулятор чата
   const chatLog = document.getElementById('chat-log');
   document.querySelectorAll('.hw-key').forEach(btn => {
     let locked = false;
     btn.addEventListener('click', () => {
+      playKeySound();
       if (locked) return;
       locked = true;
       const cmd = btn.dataset.cmd;
