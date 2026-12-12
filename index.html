@@ -1172,7 +1172,7 @@
             <div class="btn-unit">
               <span class="btn-cmd">!снег</span>
               <div class="key-socket glow-warm">
-                <button class="hw-key warm" type="button" data-cmd="!снег" data-cd="0" data-msg="Человечек с метлой вышел чистить снег">
+                <button class="hw-key warm" type="button" data-cmd="!снег" data-cd="3000" data-msg="Человечек с метлой вышел чистить снег">
                   <!-- Пиксельная метла -->
                   <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
                     <path d="M17 3h2v2h-2zM15 5h2v2h-2zM13 7h2v2h-2zM11 9h2v2h-2z" fill="#3a1c08"/>
@@ -1183,7 +1183,7 @@
                   <span class="cd-stripe"></span>
                 </button>
               </div>
-              <span class="btn-cd">без КД</span>
+              <span class="btn-cd">90s зритель</span>
             </div>
 
             <!-- Кнопка 2: !почистить -->
@@ -1324,7 +1324,7 @@
               <tr>
                 <td class="col-cmd"><code>!снег</code><span>(!snow)</span></td>
                 <td class="col-desc">Выбегает человечек с метлой и чистит снег</td>
-                <td class="col-cd">без кулдауна</td>
+                <td class="col-cd">90с зритель</td>
               </tr>
               <tr>
                 <td class="col-cmd"><code>!почистить</code><span>(!plow)</span></td>
@@ -1476,13 +1476,12 @@
     let locked = false;
     btn.addEventListener('click', () => {
       playKeySound();
+      if (locked) return;
+      locked = true;
       const cmd = btn.dataset.cmd;
       const msg = btn.dataset.msg;
-      const cd = Number(btn.dataset.cd) || 0;
+      const cd = Number(btn.dataset.cd) || 3000;
       const stripe = btn.querySelector('.cd-stripe');
-
-      if (locked) return;
-      if (cd > 0) locked = true;
 
       const r1 = document.createElement('div');
       r1.className = 'chat-msg';
@@ -1495,16 +1494,14 @@
       chatLog.appendChild(r2);
       chatLog.scrollTop = chatLog.scrollHeight;
 
-      if (cd > 0) {
-        stripe.style.transition = 'none';
-        stripe.style.width = '100%';
-        requestAnimationFrame(() => {
-          stripe.style.transition = `width ${cd}ms linear`;
-          stripe.style.width = '0%';
-        });
+      stripe.style.transition = 'none';
+      stripe.style.width = '100%';
+      requestAnimationFrame(() => {
+        stripe.style.transition = `width ${cd}ms linear`;
+        stripe.style.width = '0%';
+      });
 
-        setTimeout(() => { locked = false; }, cd);
-      }
+      setTimeout(() => { locked = false; }, cd);
     });
   });
 
