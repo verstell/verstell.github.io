@@ -2079,8 +2079,9 @@ function frameLoop(now) {
 /* -------------------- АДРЕСНЫЕ ПАРАМЕТРЫ -------------------- */
 // Можно задать канал прямо в URL: snow-overlay.html?channel=ник
 // ?bg=1   — тёмный фон для проверки в браузере (в OBS оставь без него!)
-// ?demo=1 — режим живой демонстрации для сайта: тёмный фон, снег
-//           и герои включаются сами (чат не подключается)
+// ?bg=0   — принудительно прозрачный фон (для встраивания оверлея на сайт)
+// ?demo=1 — режим живой демонстрации для сайта: снег и герои
+//           включаются сами (чат не подключается)
 let DEMO = false;
 try {
   const qs = new URLSearchParams(location.search || location.hash.replace(/^#/, '?'));
@@ -2090,14 +2091,19 @@ try {
   if (qs.get('blizzardcmd')) CONFIG.twitch.blizzardCommand = qs.get('blizzardcmd');
   if (qs.get('snowmancmd')) CONFIG.twitch.snowmanCommand = qs.get('snowmancmd');
   if (qs.get('debug') === '1') CONFIG.debug = true;
-  if (qs.get('bg') === '1') {
+  const bgParam = qs.get('bg');   // '1' — тёмный фон, '0' — прозрачный (для встраивания на сайт)
+  if (bgParam === '1') {
     document.body.style.background =
       'linear-gradient(#101828 0%, #1d2b45 55%, #38507a 100%)';
   }
   if (qs.get('demo') === '1') {
     DEMO = true;
-    document.body.style.background =
-      'linear-gradient(#0a1322 0%, #1b2a44 52%, #3a537d 100%)';
+    // bg=0 — фон прозрачный, чтобы на сайте была видна выбранная
+    // подложка CRT-монитора (Alpha Grid / Dark / Light)
+    if (bgParam !== '0') {
+      document.body.style.background =
+        'linear-gradient(#0a1322 0%, #1b2a44 52%, #3a537d 100%)';
+    }
     CONFIG.cycleLength  = 20;   // снег идёт почти постоянно
     CONFIG.snowDuration = 15;
     CONFIG.intensity    = 1.6;  // гуще обычного — хорошо видно в маленьком окне
