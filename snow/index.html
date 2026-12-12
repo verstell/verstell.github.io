@@ -2078,7 +2078,10 @@ function frameLoop(now) {
 
 /* -------------------- АДРЕСНЫЕ ПАРАМЕТРЫ -------------------- */
 // Можно задать канал прямо в URL: snow-overlay.html?channel=ник
-// ?bg=1 — тёмный фон для проверки в браузере (в OBS оставь без него!)
+// ?bg=1   — тёмный фон для проверки в браузере (в OBS оставь без него!)
+// ?demo=1 — режим живой демонстрации для сайта: тёмный фон, снег
+//           и герои включаются сами (чат не подключается)
+let DEMO = false;
 try {
   const qs = new URLSearchParams(location.search || location.hash.replace(/^#/, '?'));
   if (qs.get('channel')) CONFIG.twitch.channel = qs.get('channel');
@@ -2090,6 +2093,17 @@ try {
   if (qs.get('bg') === '1') {
     document.body.style.background =
       'linear-gradient(#101828 0%, #1d2b45 55%, #38507a 100%)';
+  }
+  if (qs.get('demo') === '1') {
+    DEMO = true;
+    document.body.style.background =
+      'linear-gradient(#0a1322 0%, #1b2a44 52%, #3a537d 100%)';
+    CONFIG.cycleLength  = 20;   // снег идёт почти постоянно
+    CONFIG.snowDuration = 15;
+    CONFIG.intensity    = 1.6;  // гуще обычного — хорошо видно в маленьком окне
+    CONFIG.flakeMin     = 2.6;
+    CONFIG.flakeMax     = 6.4;
+    CONFIG.twitch.blizzardDuration = 7;  // короткие, но частые снегопады в демо
   }
 } catch (e) {}
 
@@ -2106,6 +2120,31 @@ window.SnowOverlay = {
 
 resize();
 connectTwitch();
+
+if (DEMO) {
+  // стартовые сугробы, чтобы демонстрация сразу выглядела живой
+  for (let i = 0; i < cols; i++) {
+    height[i] = CONFIG.maxDepth * 0.32 * (0.5 + 0.6 * Math.abs(Math.sin(i * 0.11)));
+  }
+
+  // сами вызываем героев по очереди — как будто их пишут в чате
+  const cast = ['pixel_deer', 'snowdrop', 'nightowl', 'kiwiberry', 'mochi', 'nordly'];
+  const colors = ['#7fd0ff', '#ffc57f', '#8ef0b8', '#c9a8ff'];
+  let step = 0;
+  const act = () => {
+    const nick  = cast[step % cast.length];
+    const color = colors[step % colors.length];
+    switch (step % 4) {
+      case 0:  spawnCleaner(nick, color); break;
+      case 1:  spawnBuilder(nick, color); break;
+      case 2:  spawnPlow(nick, color);    break;
+      default: startBlizzard();           break;
+    }
+    step++;
+  };
+  setTimeout(() => { act(); setInterval(act, 4200); }, 1400);
+}
+
 requestAnimationFrame(frameLoop);
 })();
 </script>
