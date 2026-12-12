@@ -1064,7 +1064,7 @@
     <!-- Модуль LED-часов -->
     <div class="hw-panel clock-module">
       <div class="led-bezel">
-        <svg id="seven-seg-clock" viewBox="0 0 248 42" aria-label="Системные часы"></svg>
+        <svg id="seven-seg-clock" viewBox="0 0 236 42" aria-label="Системные часы"></svg>
       </div>
       <div class="console-status"><span class="dot"></span><span>[• CONSOLE ONLINE // TWITCH FEED]</span></div>
     </div>
@@ -1092,7 +1092,7 @@
         <div class="crt-outer-molding">
           <div class="crt-inner-bezel">
             <div class="crt-glass bg-alpha" id="crt-glass">
-              <iframe id="overlay-frame" src="./snow/?demo=1&bg=0" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
+              <iframe id="overlay-frame" src="./snow/?demo=1" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
               <div class="crt-overlay-fx"></div>
               <div class="crt-osd" id="crt-osd">&gt; !снег</div>
               <a class="demo-popout" href="./snow/?bg=1&demo=1" target="_blank" rel="noopener">Открыть демо ↗</a>
@@ -1318,10 +1318,7 @@
 
   const renderLedTime = () => {
     const str = new Date().toTimeString().slice(0, 8);
-    // Равномерная раскладка HH:MM:SS: цифры в парах сближены, двоеточия
-    // по центру паузы, блок отцентрован в viewBox шириной 248.
-    const offsets = [4, 38, 94, 128, 184, 218];
-    const colonX = [79, 169];
+    const offsets = [4, 36, 78, 110, 152, 184];
     const chars = [str[0], str[1], str[3], str[4], str[6], str[7]];
     let html = `<defs><filter id="ledGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 
@@ -1336,7 +1333,7 @@
       html += `</g>`;
     });
 
-    colonX.forEach(cx => {
+    [69, 143].forEach(cx => {
       html += `<circle cx="${cx}" cy="14" r="2.3" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
       html += `<circle cx="${cx}" cy="28" r="2.3" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
     });
