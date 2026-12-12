@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verstell — оверлеи</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: #eaf1ff;
+    background: radial-gradient(1200px 700px at 70% -10%, #2a3f6b 0%, #16203a 45%, #0d1424 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* -------- фоновый снег -------- */
+  #snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  #snow i {
+    position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%;
+    background: #fff; opacity: .75; filter: blur(.4px);
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0%   { transform: translate3d(0, -20px, 0); }
+    100% { transform: translate3d(var(--dx), 102vh, 0); }
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 56px 24px 72px; }
+
+  header { text-align: center; margin-bottom: 44px; }
+  .logo {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 40px; font-weight: 800; letter-spacing: .5px;
+  }
+  .logo svg { width: 38px; height: 38px; }
+  .subtitle { margin: 14px 0 0; color: #9fb2d6; font-size: 17px; }
+
+  h2.section { font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px;
+    color: #7f92b8; font-weight: 700; margin: 0 0 16px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+
+  .card {
+    display: flex; flex-direction: column;
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 18px; overflow: hidden;
+    backdrop-filter: blur(6px);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card.live:hover {
+    transform: translateY(-5px);
+    border-color: rgba(120,180,255,.55);
+    box-shadow: 0 18px 40px rgba(20,50,110,.55);
+  }
+  .thumb { aspect-ratio: 16 / 9; width: 100%; display: block; background: #101a2e; }
+  .thumb svg { display: block; width: 100%; height: 100%; }
+  .meta { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .meta h3 { margin: 0; font-size: 21px; }
+  .meta p { margin: 0; color: #a9bbdd; font-size: 14px; line-height: 1.45; }
+
+  .tag { align-self: flex-start; margin-top: 4px; font-size: 12px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; letter-spacing: .3px; }
+  .tag.live { background: rgba(84,214,150,.16); color: #6fe6a8; border: 1px solid rgba(84,214,150,.35); }
+
+  .actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    appearance: none; cursor: pointer; text-decoration: none;
+    font: inherit; font-weight: 600; font-size: 14px;
+    padding: 10px 16px; border-radius: 11px; border: 1px solid rgba(255,255,255,.18);
+    color: #eaf1ff; background: rgba(255,255,255,.06);
+    transition: background .16s ease, border-color .16s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.32); }
+  .btn.primary { background: linear-gradient(180deg,#4d86ff,#3a6be0); border-color: transparent; }
+  .btn.primary:hover { background: linear-gradient(180deg,#5b90ff,#4175ee); }
+  .btn.copied { background: rgba(84,214,150,.22); border-color: rgba(84,214,150,.5); }
+
+  .card.soon { opacity: .45; border-style: dashed; }
+  .card.soon .thumb { display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.03); color: #7f92b8; font-size: 30px; font-weight: 800; }
+  .card.soon .meta p { color: #8497bd; }
+
+  /* -------- как подключить канал -------- */
+  .panel {
+    margin-top: 48px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 18px; padding: 26px 26px 28px;
+    backdrop-filter: blur(6px);
+  }
+  .panel h2 { margin: 0 0 8px; font-size: 22px; }
+  .panel .lead { margin: 0 0 20px; color: #a9bbdd; font-size: 14.5px; line-height: 1.5; }
+  .steps { list-style: none; counter-reset: s; margin: 0 0 22px; padding: 0; display: grid; gap: 12px; }
+  .steps li { position: relative; padding-left: 40px; color: #cdd9f0; font-size: 14.5px; line-height: 1.5; }
+  .steps li::before {
+    counter-increment: s; content: counter(s);
+    position: absolute; left: 0; top: -1px;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(77,134,255,.2); border: 1px solid rgba(77,134,255,.5);
+    color: #9fc4ff; font-weight: 700; font-size: 13px;
+  }
+  .panel code, .hint code { background: rgba(255,255,255,.09); padding: 2px 7px; border-radius: 6px; font-size: 13px; }
+  label.fld { display: block; font-size: 13px; color: #8fa4c9; margin: 0 0 8px; font-weight: 600; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input.chan {
+    flex: 1 1 240px; min-width: 0;
+    font: inherit; color: #eaf1ff;
+    background: rgba(10,18,34,.65);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 11px; padding: 12px 14px;
+  }
+  input.chan::placeholder { color: #6b7ea3; }
+  input.chan:focus { outline: none; border-color: rgba(120,180,255,.6); box-shadow: 0 0 0 3px rgba(77,134,255,.18); }
+  .linkout { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .linkout code {
+    flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere;
+    background: rgba(10,18,34,.65); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 11px; padding: 12px 14px; font-size: 13.5px; color: #bfe0ff;
+  }
+  .hint { margin: 18px 0 0; color: #8fa4c9; font-size: 13px; line-height: 1.6; }
+
+  /* -------- таблица команд и кулдаунов -------- */
+  table.cmds { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 0; }
+  table.cmds th, table.cmds td {
+    text-align: left; padding: 11px 12px; vertical-align: top;
+    border-bottom: 1px solid rgba(255,255,255,.09);
+  }
+  table.cmds th { color: #7f92b8; font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; }
+  table.cmds td { color: #cdd9f0; line-height: 1.45; }
+  table.cmds tr:last-child td { border-bottom: none; }
+  table.cmds code { white-space: nowrap; }
+  table.cmds .alt { display: block; margin-top: 3px; color: #7f92b8; font-size: 12.5px; }
+  table.cmds .cd { color: #9fc4ff; white-space: nowrap; }
+
+  footer { margin-top: 46px; text-align: center; color: #7f92b8; font-size: 13px; line-height: 1.6; }
+  footer code { background: rgba(255,255,255,.07); padding: 2px 7px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8fc0ff" stroke-width="1.6" stroke-linecap="round">
+        <path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/>
+      </svg>
+      Verstell
+    </div>
+    <p class="subtitle">Панель оверлеев — выбери, что показать в эфире</p>
+  </header>
+
+  <h2 class="section">Доступные оверлеи</h2>
+  <main class="grid">
+    <article class="card live">
+      <div class="thumb">
+        <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Снежный оверлей">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b2a4a"/>
+              <stop offset="1" stop-color="#2c4070"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="180" fill="url(#sky)"/>
+          <circle cx="252" cy="44" r="34" fill="url(#glow)"/>
+          <path d="M0 146 Q70 122 150 142 T320 134 L320 180 L0 180 Z" fill="#eaf2ff"/>
+          <path d="M0 160 Q90 146 180 158 T320 154 L320 180 L0 180 Z" fill="#ffffff"/>
+          <g fill="#ffffff">
+            <circle cx="48" cy="40" r="3.4"/><circle cx="86" cy="66" r="2.6"/>
+            <circle cx="130" cy="34" r="2.2"/><circle cx="176" cy="72" r="3"/>
+            <circle cx="60" cy="96" r="2.4"/><circle cx="120" cy="104" r="2"/>
+            <circle cx="206" cy="30" r="2.6"/><circle cx="286" cy="90" r="2.8"/>
+            <circle cx="30" cy="120" r="2"/><circle cx="300" cy="54" r="2.2"/>
+          </g>
+          <g>
+            <circle cx="236" cy="122" r="17" fill="#ffffff"/>
+            <circle cx="236" cy="99" r="12" fill="#ffffff"/>
+            <circle cx="236" cy="82" r="8.5" fill="#ffffff"/>
+            <circle cx="233" cy="80" r="1.5" fill="#25303f"/>
+            <circle cx="239" cy="80" r="1.5" fill="#25303f"/>
+            <path d="M236 83 l0 5 l7 1 z" fill="#e8792b"/>
+            <path d="M222 96 l-9 -5 M250 96 l9 -5" stroke="#8a5a32" stroke-width="2" stroke-linecap="round"/>
+            <rect x="228" y="88" width="16" height="4.5" rx="2" fill="#c0392b"/>
+          </g>
+        </svg>
+      </div>
+      <div class="meta">
+        <h3>Snow</h3>
+        <p>Снегопад и сугробы. Команды чата: человечки чистят снег, приезжает снегоуборочная машина, лепится снеговик.</p>
+        <span class="tag live">Доступно</span>
+        <div class="actions">
+          <a class="btn primary" href="./snow/" target="_blank" rel="noopener">Открыть</a>
+          <button class="btn" data-copy="./snow/">Скопировать ссылку</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card soon">
+      <div class="thumb">?</div>
+      <div class="meta">
+        <h3>Скоро</h3>
+        <p>Новый оверлей появится здесь.</p>
+      </div>
+    </article>
+
+    <article class="card soon">
+      <div class="thumb">?</div>
+      <div class="meta">
+        <h3>Скоро</h3>
+        <p>Новый оверлей появится здесь.</p>
+      </div>
+    </article>
+  </main>
+
+  <section class="panel">
+    <h2>Как подключить свой канал</h2>
+    <p class="lead">Оверлей слушает команды из чата Twitch. Чтобы он читал именно твой чат, добавь к ссылке параметр <code>?channel=твой_ник</code>.</p>
+    <ol class="steps">
+      <li>Введи свой ник на Twitch в поле ниже — ссылка обновится сама.</li>
+      <li>Нажми «Скопировать ссылку».</li>
+      <li>В OBS: <b>Источники → + → «Браузер»</b>, вставь ссылку, размер <b>2560×1440</b>. Фон прозрачный — больше ничего настраивать не нужно.</li>
+      <li>Готово. Зрители пишут в чат: <code>!снег</code>, <code>!почистить</code>, <code>!снегопад</code>, <code>!снеговик</code>.</li>
+    </ol>
+
+    <label class="fld" for="chan">Ник на Twitch</label>
+    <div class="row">
+      <input id="chan" class="chan" type="text" placeholder="например, kefir_play" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="linkout">
+      <code id="linkout">https://verstell.github.io/snow/</code>
+      <button class="btn primary" id="copylink" type="button">Скопировать ссылку</button>
+    </div>
+    <p class="hint">Проверить оверлей прямо в браузере можно, добавив к ссылке <code>&amp;bg=1</code> — появится тёмный фон. В OBS этот параметр не нужен.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Команды чата и кулдауны</h2>
+    <p class="lead">Зрители пишут эти команды в чат Twitch. У каждой команды свой кулдаун — после срабатывания нужно подождать указанное время, раньше команда не сработает.</p>
+    <table class="cmds">
+      <thead>
+        <tr><th>Команда</th><th>Что делает</th><th>Кулдаун</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>!снег</code><span class="alt">!snow</span></td>
+          <td>Выбегает человечек с метлой и чистит снег</td>
+          <td class="cd">90 сек на зрителя<br>1.5 сек общий</td>
+        </tr>
+        <tr>
+          <td><code>!почистить</code><span class="alt">!plow</span></td>
+          <td>Приезжает снегоуборочная машина и убирает весь снег разом</td>
+          <td class="cd">45 сек на канал</td>
+        </tr>
+        <tr>
+          <td><code>!снегопад</code><span class="alt">!blizzard</span></td>
+          <td>Густой снегопад на 30 секунд</td>
+          <td class="cd">60 сек на канал</td>
+        </tr>
+        <tr>
+          <td><code>!снеговик</code><span class="alt">!snowman</span></td>
+          <td>Человечек выбегает и лепит снеговика из лежащего снега</td>
+          <td class="cd">20 сек на канал<br>90 сек на зрителя</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="hint">«На зрителя» — персональный лимит для конкретного зрителя и только для этой команды. «На канал» — общий лимит для всех зрителей. «Общий» — пауза между любыми командами подряд.</p>
+  </section>
+
+  <footer>
+    Ссылку на оверлей добавь в OBS как источник «Браузер» (2560×1440, фон прозрачный).<br>
+    Пример: <code>https://verstell.github.io/snow</code>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // фоновый снег
+  const box = document.getElementById('snow');
+  const n = 40;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i');
+    const size = 2 + Math.random() * 4;
+    s.style.left = Math.random() * 100 + '%';
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.opacity = (0.25 + Math.random() * 0.6).toFixed(2);
+    s.style.animationDuration = (6 + Math.random() * 8).toFixed(2) + 's';
+    s.style.animationDelay = (-Math.random() * 10).toFixed(2) + 's';
+    s.style.setProperty('--dx', (Math.random() * 80 - 40).toFixed(0) + 'px');
+    box.appendChild(s);
+  }
+
+  // копирование ссылки на оверлей
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const url = new URL(btn.dataset.copy, location.href).href;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch (e) {
+        const t = document.createElement('textarea');
+        t.value = url; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        t.remove();
+      }
+      const old = btn.textContent;
+      btn.textContent = 'Скопировано';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1400);
+    });
+  });
+
+  // конструктор ссылки на оверлей со своим каналом
+  const chan = document.getElementById('chan');
+  const out = document.getElementById('linkout');
+  const base = new URL('snow/', location.href).href;   // .../snow/
+  const build = () => {
+    const v = (chan.value || '').trim().replace(/^[#@]+/, '');
+    out.textContent = v ? base + '?channel=' + encodeURIComponent(v) : base;
+  };
+  chan.addEventListener('input', build);
+  build();
+
+  const cp = document.getElementById('copylink');
+  cp.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(out.textContent); }
+    catch (e) {
+      const t = document.createElement('textarea');
+      t.value = out.textContent; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      t.remove();
+    }
+    const old = cp.textContent;
+    cp.textContent = 'Скопировано';
+    cp.classList.add('copied');
+    setTimeout(() => { cp.textContent = old; cp.classList.remove('copied'); }, 1400);
+  });
+})();
+</script>
+</body>
+</html>
