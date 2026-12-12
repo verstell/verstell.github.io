@@ -1414,15 +1414,48 @@
   setInterval(renderLedTime, 1000);
 
   // 2. Звук нажатия клавиш — файл sounds/ui-click.mp3
-  const clickSfx = new Audio('./sounds/ui-click.mp3');
-  clickSfx.preload = 'auto';
-  clickSfx.volume = 0.7;
+  // Декодируем заранее и играем из буфера — старт мгновенный.
+  // Заодно пропускаем начальную тишину в файле: старт по первому слышимому сэмплу.
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+  let clickBuffer = null;
+  let clickOffset = 0;
+
+  const getAudioCtx = () => {
+    if (!audioCtx) audioCtx = new AudioEngine();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  };
+
+  // Разбудить аудиоконтекст при первом же взаимодействии — чтобы первый клик не ждал
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+    window.addEventListener(ev, () => getAudioCtx(), { once: true, passive: true }));
+
+  fetch('./sounds/ui-click.mp3')
+    .then(r => r.arrayBuffer())
+    .then(buf => getAudioCtx().decodeAudioData(buf))
+    .then(decoded => {
+      const ch = decoded.getChannelData(0);
+      let peak = 0;
+      for (let i = 0; i < ch.length; i++) { const a = Math.abs(ch[i]); if (a > peak) peak = a; }
+      const thr = peak * 0.02;
+      let onset = 0;
+      for (; onset < ch.length; onset++) { if (Math.abs(ch[onset]) > thr) break; }
+      clickOffset = Math.max(0, onset / decoded.sampleRate - 0.001);
+      clickBuffer = decoded;
+    })
+    .catch(() => {});
+
   const playKeySound = () => {
     try {
-      // клон узла — чтобы быстро повторные клики звучали, не обрезая друг друга
-      const s = clickSfx.cloneNode();
-      s.volume = 0.7;
-      s.play().catch(() => {});
+      const ctx = getAudioCtx();
+      if (!clickBuffer) return;
+      const src = ctx.createBufferSource();
+      src.buffer = clickBuffer;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.7;
+      src.connect(gain).connect(ctx.destination);
+      src.start(0, clickOffset);
     } catch (e) {}
   };
 
