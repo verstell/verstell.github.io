@@ -2124,6 +2124,27 @@ window.SnowOverlay = {
   storm: () => { cycleTime = 0; }
 };
 
+/* ---- Команды с сайта-панели: кнопки пульта шлют их через postMessage ---- */
+window.addEventListener('message', (ev) => {
+  const data = ev.data;
+  if (!data || data.type !== 'chat-cmd') return;
+  const norm = String(data.command || '').trim().toLowerCase().replace(/\s+/g, '');
+  if (!norm) return;
+  const T = CONFIG.twitch;
+  const eq = (c) => !!c && norm === String(c).toLowerCase().replace(/\s+/g, '');
+  const nick  = data.user || 'Зритель';
+  const color = RANDOM_COLORS[Math.abs(hashStr(nick)) % RANDOM_COLORS.length];
+  if (eq(T.command) || eq(T.altCommand)) {
+    spawnCleaner(nick, color);        // !снег
+  } else if (eq(T.plowCommand) || eq(T.plowAltCommand)) {
+    spawnPlow(nick, color);           // !почистить
+  } else if (eq(T.blizzardCommand) || eq(T.blizzardAltCommand)) {
+    startBlizzard();                  // !снегопад
+  } else if (eq(T.snowmanCommand) || eq(T.snowmanAltCommand)) {
+    spawnBuilder(nick, color);        // !снеговик
+  }
+});
+
 resize();
 connectTwitch();
 
