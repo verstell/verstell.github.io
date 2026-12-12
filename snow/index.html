@@ -1664,9 +1664,15 @@ function handlePrivmsg(tags, message) {
   const uid = String((tags && tags['user-id']) || user).toLowerCase();
   const color = (tags && tags.color) || RANDOM_COLORS[(Math.abs(hashStr(user)) % RANDOM_COLORS.length)];
 
+  // Команда !снег — без кулдауна: любой зритель может вызывать её свободно.
+  if (isClean) {
+    if (cleaners.length < Math.max(1, T.maxCleaners)) spawnCleaner(user, color);
+    return;
+  }
+
   // персональный кулдаун считается отдельно для каждой команды,
   // иначе !снегопад блокирует потом !снеговик для этого же зрителя на 90 сек
-  const cmdId = isSnowman ? 'snowman' : isPlow ? 'plow' : isBlizzard ? 'blizzard' : 'clean';
+  const cmdId = isSnowman ? 'snowman' : isPlow ? 'plow' : 'blizzard';
   const key   = uid + '|' + cmdId;
 
   if (time - lastGlobalCommand < T.globalCooldown) return;
@@ -1692,11 +1698,6 @@ function handlePrivmsg(tags, message) {
     lastGlobalCommand = time;
     lastSnowman = time;
     spawnBuilder(user, color);
-  } else {
-    if (cleaners.length >= Math.max(1, T.maxCleaners)) return;
-    cooldowns[key] = time;
-    lastGlobalCommand = time;
-    spawnCleaner(user, color);
   }
 
   // чистка таблицы кулдаунов
