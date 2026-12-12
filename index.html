@@ -133,25 +133,41 @@
 
   /* Левый блок: Логотип VERSTELL + SYSTEM-01 */
   .brand-module {
-    padding: 18px 24px;
+    padding: 14px 20px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
+  }
+  /* Утопленное гнездо-рамка под логотип (в стиле корпуса) */
+  .brand-logo-frame {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, #0a0c10 0%, #050608 100%);
+    border: 1px solid var(--border-dark);
+    border-radius: 7px;
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.92),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+      0 1px 0 var(--rim-light);
   }
   .brand-logo {
-    height: 50px;
+    height: 46px;
     width: auto;
-    flex: 0 0 auto;
     display: block;
-    filter: drop-shadow(0 0 7px rgba(255, 120, 30, 0.28));
+    filter: drop-shadow(0 0 7px rgba(255, 120, 30, 0.30));
   }
   .brand-info h2 {
     margin: 0;
     font-family: var(--font-tech);
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    line-height: 1.18;
+    letter-spacing: 0.03em;
     color: var(--ink);
+    white-space: nowrap;
   }
   .brand-info p {
     margin: 3px 0 0;
@@ -983,9 +999,11 @@
     <div class="hw-panel brand-module">
       <span class="screw tl"></span><span class="screw tr"></span>
       <span class="screw bl"></span><span class="screw br"></span>
-      <img class="brand-logo" src="./verstell-logo.png" alt="VERSTELL" width="211" height="132">
+      <div class="brand-logo-frame">
+        <img class="brand-logo" src="./verstell-logo.png" alt="VERSTELL" width="74" height="46">
+      </div>
       <div class="brand-info">
-        <h2>VERSTELL STREAM OVERLAYS ENGINE // SYSTEM-01</h2>
+        <h2>VERSTELL STREAM<br>OVERLAYS ENGINE<br>// SYSTEM-01</h2>
       </div>
     </div>
 
