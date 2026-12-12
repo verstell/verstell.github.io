@@ -40,13 +40,17 @@
   .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--ice);opacity:.9;margin:0 0 18px;}
   .brand{
     margin:0;
-    font-size:clamp(54px,13vw,148px);
-    font-weight:900;line-height:.86;letter-spacing:-.025em;text-transform:uppercase;
+    font-size:clamp(46px,11vw,124px);
+    font-weight:900;line-height:.88;letter-spacing:-.025em;text-transform:uppercase;
     background:linear-gradient(180deg,#ffffff 0%,#cfe2ff 42%,#7ea6ef 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 6px 34px rgba(120,170,255,.28));
   }
   .brand .dot{-webkit-text-fill-color:var(--vio);color:var(--vio);}
+  .brand .suffix{
+    font-size:.44em;font-weight:800;letter-spacing:.01em;text-transform:lowercase;
+    -webkit-text-fill-color:#8fb0e6;color:#8fb0e6;margin-left:.04em;
+  }
   .tagline{margin:20px 0 0;max-width:580px;color:var(--muted);font-size:clamp(15px,1.6vw,18.5px);line-height:1.55;}
   .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;}
   .pill{
@@ -169,7 +173,7 @@
 <div class="wrap">
   <header class="hero">
     <p class="eyebrow">Overlays for stream</p>
-    <h1 class="brand">VERSTELL<span class="dot">.</span></h1>
+    <h1 class="brand">VERSTELL<span class="dot">.</span><span class="suffix">overlays</span></h1>
     <p class="tagline">Живые оверлеи для стрима: зрители управляют ими прямо из чата Twitch. Выбери оверлей, подключи свой канал — и в эфир.</p>
     <div class="hero-meta">
       <span class="pill"><b>OBS</b> Browser source</span>
@@ -262,7 +266,7 @@
         <div><b>Про разрешение.</b> Ставь в источнике то же разрешение, что и у твоего экрана или канвы OBS в эфире (например 1920×1080 или 2560×1440). Тогда снег, персонажи и техника будут нужного размера.</div>
       </div>
       <label class="fld" for="chan">Ник на Twitch</label>
-      <input id="chan" class="chan" type="text" placeholder="например, kefir_play" autocomplete="off" spellcheck="false">
+      <input id="chan" class="chan" type="text" placeholder="например, GUACAMOLEMOLLY" autocomplete="off" spellcheck="false">
       <div class="linkout">
         <code class="out" id="linkout">https://verstell.github.io/snow/</code>
         <button class="btn primary" id="copylink" type="button">Скопировать ссылку</button>
