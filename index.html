@@ -6,19 +6,30 @@
 <title>VERSTELL // SYSTEM-01 — Оверлеи для стрима</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
   :root {
-    --console-bg: url('./console-bg.jpg');
-    --bg-studio: #0d0f12;
+    --bg: #111317;
+    --chassis-hi: #2a2f38;
+    --chassis: #1e2128;
+    --chassis-lo: #14161b;
+    --recess: #0b0c0f;
+    --border-hard: #07080a;
+    --edge-light: rgba(255, 255, 255, 0.12);
+    --edge-soft: rgba(255, 255, 255, 0.05);
+
     --ink: #f2f4f8;
-    --muted: #98a0ae;
-    --dim: #666e7d;
+    --muted: #9aa2b0;
+    --dim: #626a78;
+    --cream: #ebe5d6;
+    --cream-ink: #15171b;
+
     --amber: #ff9429;
-    --amber-bright: #ffc46b;
+    --amber-hot: #ff6e1a;
     --cyan: #57c7ff;
-    --frost: #e6f5ff;
     --mint: #38e599;
+
+    --font-tech: "Chakra Petch", "Segoe UI", sans-serif;
     --font-mono: "Share Tech Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
     --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
@@ -27,105 +38,447 @@
 
   html, body {
     margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(circle at 50% 35%, #191d24 0%, #0b0c0f 85%);
+    min-height: 100%;
+    background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Матовый студийный фон */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 115% 75% at 32% 0%, rgba(50, 56, 70, 0.42) 0%, rgba(11, 13, 17, 0.94) 82%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .console-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 18px 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Объёмный металлический корпус модуля */
+  .hw-panel {
+    position: relative;
+    background: linear-gradient(180deg, var(--chassis-hi) 0%, var(--chassis) 14%, var(--chassis-lo) 100%);
+    border: 1px solid var(--border-hard);
+    border-radius: 10px;
+    box-shadow:
+      inset 0 1px 0 var(--edge-light),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.78),
+      0 14px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Винты с фаской */
+  .screw {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #60687a 0%, #2b303b 52%, #111318 100%);
+    border: 1px solid #060709;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    pointer-events: none;
+    z-index: 8;
+  }
+  .screw::before, .screw::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    background: #0a0b0e;
+  }
+  .screw::before { width: 6.5px; height: 1.5px; transform: translate(-50%, -50%) rotate(30deg); }
+  .screw::after  { width: 1.5px; height: 6.5px; transform: translate(-50%, -50%) rotate(30deg); }
+  .screw.tl { top: 9px; left: 9px; }
+  .screw.tr { top: 9px; right: 9px; }
+  .screw.bl { bottom: 9px; left: 9px; }
+  .screw.br { bottom: 9px; right: 9px; }
+
+  /* ================= ВЕРХНЯЯ ПАНЕЛЬ КОНСОЛИ ================= */
+  .top-deck {
+    display: grid;
+    grid-template-columns: 340px 1fr 276px;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  /* 1. Брендовый модуль с 3D D-Pad из рендера */
+  .brand-module {
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .dpad-well {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 45%, #232730 0%, #101216 100%);
+    border: 1px solid #060709;
+    box-shadow:
+      inset 0 4px 10px rgba(0, 0, 0, 0.92),
+      0 1px 0 var(--edge-light);
+    display: grid;
+    place-items: center;
+    perspective: 260px;
+  }
+  .dpad-sprite {
+    width: 66px;
+    height: 65px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.78));
+    transition: transform 0.1s cubic-bezier(0.2, 0.85, 0.3, 1.2), filter 0.1s ease;
+  }
+  .dpad-well[data-tilt="up"] .dpad-sprite    { transform: rotateX(16deg) translateY(-1px) scale(0.97); }
+  .dpad-well[data-tilt="down"] .dpad-sprite  { transform: rotateX(-16deg) translateY(2px) scale(0.97); }
+  .dpad-well[data-tilt="left"] .dpad-sprite  { transform: rotateY(-16deg) translateX(-1px) scale(0.97); }
+  .dpad-well[data-tilt="right"] .dpad-sprite { transform: rotateY(16deg) translateX(1px) scale(0.97); }
+
+  .dpad-hit {
+    position: absolute;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    z-index: 3;
+    border-radius: 4px;
+  }
+  .dpad-hit.up    { left: 24px; top: 3px; width: 28px; height: 24px; }
+  .dpad-hit.down  { left: 24px; bottom: 3px; width: 28px; height: 24px; }
+  .dpad-hit.left  { left: 3px; top: 24px; width: 24px; height: 28px; }
+  .dpad-hit.right { right: 3px; top: 24px; width: 24px; height: 28px; }
+
+  .brand-info h2 {
+    margin: 0;
+    font-family: var(--font-tech);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+  }
+  .brand-info p {
+    margin: 3px 0 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+
+  /* 2. Отсек картриджей с 3D-спрайтами из рендера */
+  .cartridge-bay {
+    padding: 10px 16px 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .slot-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .slot-caption {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .slot-caption.active {
+    color: var(--amber);
+    text-shadow: 0 0 10px rgba(255, 148, 41, 0.45);
+  }
+
+  .slot-socket {
+    position: relative;
+    flex: 1;
+    min-height: 92px;
+    background: #08090c;
+    border: 1px solid #040507;
+    border-radius: 8px;
+    padding: 5px;
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.95), 0 1px 0 var(--edge-light);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 14px;
+    justify-content: space-between;
+  }
+  .slot-socket.glowing {
+    border-color: #ff9d3b;
+    box-shadow:
+      inset 0 0 20px rgba(255, 148, 41, 0.34),
+      0 0 24px rgba(255, 148, 41, 0.25);
   }
 
-  /* Вспомогательная плашка, если файл рендера ещё не положен рядом с index.html */
-  .asset-notice {
-    display: none;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-    padding: 8px 14px;
-    border-radius: 8px;
-    background: rgba(24, 28, 36, 0.92);
-    border: 1px solid rgba(255, 148, 41, 0.55);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-    z-index: 50;
-  }
-  .asset-notice.visible { display: flex; }
-  .asset-notice code {
-    color: var(--amber);
-    background: rgba(0, 0, 0, 0.45);
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-  .asset-pick-btn {
+  /* Слот 1: 3D-картридж с пиксель-арт наклейкой из рендера */
+  .cart1-trigger {
     appearance: none;
-    border: 1px solid var(--amber);
-    background: rgba(255, 148, 41, 0.16);
-    color: var(--amber);
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .cart1-img {
+    width: 126px;
+    height: 82px;
+    object-fit: cover;
+    object-position: center bottom;
+    border-radius: 6px;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+    transition: transform 0.22s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.2s ease;
+  }
+  .cart1-trigger:hover .cart1-img {
+    transform: translateY(-3px);
+    filter: drop-shadow(0 7px 12px rgba(255, 148, 41, 0.35)) brightness(1.06);
+  }
+  .cart1-trigger:active .cart1-img,
+  .cart1-trigger.reseat .cart1-img {
+    transform: translateY(3px) scale(0.98);
+  }
+
+  .cart-bottom-led {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     font-family: var(--font-mono);
-    font-size: 11.5px;
-    padding: 4px 10px;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: var(--amber);
+    margin-top: 2px;
+  }
+  .cart-bottom-led::before {
+    content: "";
+    width: 10px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  /* Слот 2: 3D-разъём картриджа с золотыми контактами из рендера */
+  .slot2-img {
+    width: 100%;
+    height: 66px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid #1e222b;
+  }
+  .slot-sub-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* Слот 3: Заглушка */
+  .slot-shutter {
+    flex: 1;
+    width: 100%;
+    border-radius: 5px;
+    background: repeating-linear-gradient(
+      180deg,
+      #1a1d24 0px, #1a1d24 6px,
+      #0f1116 6px, #0f1116 8px
+    );
+    border: 1px solid #262b36;
+    display: grid;
+    place-items: center;
+  }
+  .slot-shutter span {
+    background: #14171d;
+    border: 1px solid #2c323f;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+  }
+
+  /* 3. Модуль LED-часов */
+  .clock-module {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .led-bezel {
+    background: #090a0c;
+    border: 1px solid #030405;
+    border-radius: 6px;
+    padding: 8px 12px;
+    box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.95), 0 1px 0 var(--edge-light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .led-bezel svg {
+    width: 100%;
+    max-width: 220px;
+    height: 40px;
+    display: block;
+  }
+  .console-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+  .console-status .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 8px var(--mint);
+    animation: pulseLed 2s infinite;
+  }
+  @keyframes pulseLed { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* ================= ОСНОВНАЯ ДВУХКОЛОНОЧНАЯ ПАНЕЛЬ ================= */
+  .main-deck {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  /* ЛЕВАЯ КОЛОНКА: CRT-МОНИТОР + ПУЛЬТ */
+  .left-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .crt-housing {
+    padding: 15px 22px 22px;
+  }
+  .crt-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .bg-toggles {
+    display: flex;
+    gap: 5px;
+  }
+  .bg-toggle {
+    appearance: none;
+    background: #101217;
+    border: 1px solid #2b303c;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
     border-radius: 4px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
   }
-  .asset-pick-btn:hover { background: rgba(255, 148, 41, 0.28); }
+  .bg-toggle::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2f3542;
+  }
+  .bg-toggle:hover { color: var(--ink); border-color: #495266; }
+  .bg-toggle.active {
+    color: var(--amber);
+    border-color: var(--amber);
+    background: rgba(255, 148, 41, 0.14);
+  }
+  .bg-toggle.active::before {
+    background: var(--amber);
+    box-shadow: 0 0 6px var(--amber);
+  }
 
-  /* ================= ГЛАВНАЯ СЦЕНА КОНСОЛИ (1344 x 756) ================= */
-  .console-stage {
+  /* Многоступенчатая литая 3D-рамка кинескопа */
+  .crt-outer-molding {
+    background: linear-gradient(180deg, #101217 0%, #21252e 100%);
+    padding: 14px;
+    border-radius: 20px;
+    border: 1px solid #060709;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9), 0 1px 0 var(--edge-light);
+  }
+  .crt-inner-bezel {
+    background: linear-gradient(165deg, #2d333f 0%, #161920 48%, #0c0e12 100%);
+    padding: 13px;
+    border-radius: 15px;
+    border: 1px solid #07080a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -4px 12px rgba(0, 0, 0, 0.92);
+  }
+  .crt-glass {
     position: relative;
     width: 100%;
-    max-width: 1460px;
-    aspect-ratio: 1344 / 756;
-    background-color: #1c1f24;
-    background-image: var(--console-bg);
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    border-radius: 14px;
-    box-shadow:
-      0 28px 70px rgba(0, 0, 0, 0.85),
-      0 0 0 1px rgba(255, 255, 255, 0.08);
+    aspect-ratio: 16 / 9;
+    border-radius: 13px;
     overflow: hidden;
-    user-select: none;
-  }
-
-  /* ================= 1. ЭКРАН CRT-МОНИТОРА ================= */
-  .crt-viewport {
-    position: absolute;
-    left: 13.69%;
-    top: 34.79%;
-    width: 35.86%;
-    height: 35.32%;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.85);
+    border: 2px solid #060709;
+    box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.9);
     transition: background 0.2s ease;
-    z-index: 4;
   }
 
-  /* Режимы подложки под прозрачный оверлей */
-  .crt-viewport.bg-alpha {
-    background-color: #263442;
+  /* Варианты подложки внутри экрана под прозрачный оверлей */
+  .crt-glass.bg-alpha {
+    background-color: #1f2b38;
     background-image:
-      linear-gradient(45deg, #324456 25%, transparent 25%),
-      linear-gradient(-45deg, #324456 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #324456 75%),
-      linear-gradient(-45deg, transparent 75%, #324456 75%);
-    background-size: 24px 24px;
-    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      linear-gradient(45deg, #2a394a 25%, transparent 25%),
+      linear-gradient(-45deg, #2a394a 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #2a394a 75%),
+      linear-gradient(-45deg, transparent 75%, #2a394a 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
   }
-  .crt-viewport.bg-dark {
-    background: radial-gradient(circle at 50% 42%, #192436 0%, #07090d 88%);
+  .crt-glass.bg-dark {
+    background: radial-gradient(circle at 50% 40%, #1c283d 0%, #07090e 85%);
   }
-  .crt-viewport.bg-light {
-    background: linear-gradient(135deg, #dce5f2 0%, #9eb1c8 100%);
+  .crt-glass.bg-light {
+    background: linear-gradient(135deg, #dbe4f0 0%, #9fb2c9 100%);
   }
 
-  .crt-viewport iframe {
+  .crt-glass iframe {
     position: relative;
     z-index: 2;
     width: 100%;
@@ -134,36 +487,36 @@
     display: block;
   }
 
-  /* Сканлайны, виньетка и блик стекла кинескопа */
-  .crt-glass-fx {
+  /* Сканлайны, виньетка и блик стекла */
+  .crt-overlay-fx {
     position: absolute;
     inset: 0;
     z-index: 3;
     pointer-events: none;
     background:
-      radial-gradient(ellipse at 20% 14%, rgba(255, 255, 255, 0.09) 0%, transparent 48%),
+      radial-gradient(ellipse at 22% 14%, rgba(255, 255, 255, 0.08) 0%, transparent 50%),
       linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
-    background-size: 100% 100%, 100% 3px;
-    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.68);
+    background-size: 100% 100%, 100% 4px;
+    box-shadow: inset 0 0 34px rgba(0, 0, 0, 0.72);
   }
 
-  /* Вспышка команды OSD на экране монитора */
+  /* Всплывающее OSD-уведомление на мониторе при нажатии кнопки */
   .crt-osd {
     position: absolute;
-    left: 10px;
-    top: 10px;
+    left: 14px;
+    top: 14px;
     z-index: 5;
-    padding: 3px 8px;
+    padding: 4px 10px;
     border-radius: 4px;
-    background: rgba(10, 14, 18, 0.82);
-    border: 1px solid rgba(255, 148, 41, 0.65);
-    color: var(--amber-bright);
+    background: rgba(10, 13, 18, 0.86);
+    border: 1px solid rgba(255, 148, 41, 0.7);
+    color: #ffc875;
     font-family: var(--font-mono);
-    font-size: clamp(10px, 0.85vw, 12px);
+    font-size: 11px;
     letter-spacing: 0.05em;
     opacity: 0;
-    transform: translateY(-4px);
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    transform: translateY(-5px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
     pointer-events: none;
   }
   .crt-osd.show {
@@ -173,562 +526,756 @@
 
   .demo-popout {
     position: absolute;
-    right: 8px;
-    top: 8px;
+    right: 14px;
+    top: 14px;
     z-index: 5;
-    padding: 3px 7px;
+    padding: 4px 9px;
     border-radius: 4px;
-    background: rgba(11, 13, 16, 0.78);
+    background: rgba(11, 13, 16, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.24);
     color: var(--ink);
     text-decoration: none;
     font-family: var(--font-mono);
-    font-size: clamp(9px, 0.78vw, 11px);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
     backdrop-filter: blur(4px);
-    opacity: 0.82;
-    transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+    transition: border-color 0.15s, color 0.15s;
   }
   .demo-popout:hover {
-    opacity: 1;
     border-color: var(--amber);
     color: var(--amber);
   }
 
-  /* ================= 2. ПЕРЕКЛЮЧАТЕЛИ ФОНА НАД МОНИТОРОМ ================= */
-  .bg-switch {
-    position: absolute;
-    top: 26.85%;
-    height: 3.15%;
-    appearance: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    background: transparent;
+  /* ================= НИЖНИЙ ПУЛЬТ С 3D-КЛАВИШАМИ ИЗ РЕНДЕРА ================= */
+  .control-deck {
+    padding: 14px 22px 18px;
+  }
+  .deck-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 0 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .speaker-vents {
+    width: 74px;
+    height: 14px;
+    background-image: radial-gradient(#07080a 1.7px, transparent 1.7px);
+    background-size: 6px 6px;
+  }
+
+  .deck-grid {
+    display: grid;
+    grid-template-columns: 1.38fr 0.85fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .buttons-cluster {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .btn-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-cmd {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+
+  /* Глубокая шахта клавиши с подсветкой */
+  .key-socket {
+    width: 100%;
+    aspect-ratio: 52 / 68;
+    max-width: 72px;
+    padding: 4px;
+    border-radius: 11px;
+    background: #08090c;
+    border: 1px solid #040507;
+    display: flex;
+    transition: box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .key-socket.glow-warm {
+    box-shadow:
+      inset 0 0 14px rgba(255, 140, 36, 0.42),
+      0 0 20px rgba(255, 140, 36, 0.28),
+      0 1px 0 var(--edge-light);
+  }
+  .key-socket.glow-cool {
+    box-shadow:
+      inset 0 0 14px rgba(87, 199, 255, 0.42),
+      0 0 20px rgba(87, 199, 255, 0.26),
+      0 1px 0 var(--edge-light);
+  }
+  .key-socket.glow-frost {
+    box-shadow:
+      inset 0 0 14px rgba(225, 242, 255, 0.38),
+      0 0 18px rgba(200, 230, 255, 0.22),
+      0 1px 0 var(--edge-light);
+  }
+
+  /* 3D-кнопка с картинкой из рендера и физикой нажатия */
+  .render-key {
+    position: relative;
+    flex: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: #12141a;
     cursor: pointer;
-    z-index: 6;
-    display: flex;
-    align-items: center;
-    padding-left: 0.35%;
-    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    overflow: hidden;
+    box-shadow:
+      0 4px 8px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition:
+      transform 0.08s cubic-bezier(0.2, 0.85, 0.25, 1),
+      filter 0.14s ease,
+      box-shadow 0.12s ease;
   }
-  .bg-switch::before {
-    content: "";
-    width: clamp(5px, 0.45vw, 7px);
-    height: clamp(5px, 0.45vw, 7px);
-    border-radius: 50%;
-    background: #353a42;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8);
-    transition: background 0.15s, box-shadow 0.15s;
-  }
-  .bg-switch:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.16);
-  }
-  .bg-switch.active {
-    background: rgba(255, 148, 41, 0.10);
-    border-color: rgba(255, 148, 41, 0.55);
-    box-shadow: 0 0 10px rgba(255, 148, 41, 0.22);
-  }
-  .bg-switch.active::before {
-    background: var(--amber);
-    box-shadow: 0 0 7px var(--amber);
-  }
-
-  .bg-switch[data-bg="bg-alpha"] { left: 24.45%; width: 4.85%; }
-  .bg-switch[data-bg="bg-dark"]  { left: 29.65%; width: 5.05%; }
-  .bg-switch[data-bg="bg-light"] { left: 35.10%; width: 5.25%; }
-
-  /* ================= 3. ЖИВЫЕ 7-СЕГМЕНТНЫЕ LED-ЧАСЫ ================= */
-  .clock-screen {
-    position: absolute;
-    left: 76.56%;
-    top: 10.58%;
-    width: 16.00%;
-    height: 8.47%;
-    background: #121211;
-    border-radius: 3px;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px 8px;
-    z-index: 5;
-  }
-  .clock-screen svg {
+  .render-key img {
     width: 100%;
     height: 100%;
+    object-fit: cover;
     display: block;
+    pointer-events: none;
+    transition: transform 0.08s ease;
   }
 
-  /* ================= 4. ИНТЕРАКТИВНЫЕ КНОПКИ ПУЛЬТА ================= */
-  .console-key {
-    position: absolute;
-    top: 80.03%;
-    height: 8.73%;
-    appearance: none;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    cursor: pointer;
-    z-index: 7;
-    overflow: hidden;
-    transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s ease, background 0.15s ease;
+  /* Hover: клавиша слегка приподнимается и сильнее подсвечивается изнутри */
+  .render-key:hover {
+    transform: translateY(-1.5px);
+    filter: brightness(1.13) saturate(1.1);
+  }
+  .key-socket.glow-warm:has(.render-key:hover) {
+    box-shadow: inset 0 0 18px rgba(255, 155, 50, 0.65), 0 0 28px rgba(255, 148, 41, 0.48), 0 1px 0 var(--edge-light);
+  }
+  .key-socket.glow-cool:has(.render-key:hover) {
+    box-shadow: inset 0 0 18px rgba(100, 210, 255, 0.65), 0 0 28px rgba(87, 199, 255, 0.45), 0 1px 0 var(--edge-light);
+  }
+  .key-socket.glow-frost:has(.render-key:hover) {
+    box-shadow: inset 0 0 18px rgba(235, 248, 255, 0.65), 0 0 26px rgba(215, 240, 255, 0.42), 0 1px 0 var(--edge-light);
   }
 
-  .console-key[data-idx="0"] { left: 19.12%; width: 3.72%; }
-  .console-key[data-idx="1"] { left: 24.33%; width: 3.79%; }
-  .console-key[data-idx="2"] { left: 29.69%; width: 3.65%; }
-  .console-key[data-idx="3"] { left: 34.90%; width: 3.72%; }
-
-  /* Подсветка при наведении */
-  .console-key.warm:hover {
-    background: radial-gradient(circle at 50% 45%, rgba(255, 224, 150, 0.24) 0%, rgba(255, 140, 30, 0.12) 70%, transparent 100%);
-    box-shadow: 0 0 18px rgba(255, 148, 41, 0.55), inset 0 0 8px rgba(255, 220, 150, 0.45);
-  }
-  .console-key.cool:hover {
-    background: radial-gradient(circle at 50% 45%, rgba(190, 242, 255, 0.26) 0%, rgba(87, 199, 255, 0.14) 70%, transparent 100%);
-    box-shadow: 0 0 18px rgba(87, 199, 255, 0.55), inset 0 0 8px rgba(200, 245, 255, 0.45);
-  }
-  .console-key.frost:hover {
-    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.28) 0%, rgba(210, 238, 255, 0.14) 70%, transparent 100%);
-    box-shadow: 0 0 18px rgba(220, 242, 255, 0.55), inset 0 0 8px rgba(255, 255, 255, 0.5);
-  }
-
-  /* Визуализация физического нажатия клавиши */
-  .console-key:active,
-  .console-key.is-pressed {
-    transform: translateY(2.5px) scale(0.95);
-  }
-  .console-key.warm:active,
-  .console-key.warm.is-pressed {
-    background: radial-gradient(circle at 50% 50%, rgba(255, 245, 200, 0.52) 0%, rgba(255, 136, 20, 0.26) 75%, rgba(80, 20, 0, 0.35) 100%);
+  /* Active / Pressed: глубокое продавливание в шахту + вспышка подсветки */
+  .render-key:active,
+  .render-key.is-pressed {
+    transform: translateY(4px) scale(0.955);
+    filter: brightness(1.30) saturate(1.25);
     box-shadow:
-      0 0 28px rgba(255, 154, 46, 0.9),
-      inset 0 3px 9px rgba(45, 12, 0, 0.72),
-      inset 0 0 12px rgba(255, 240, 180, 0.8);
-  }
-  .console-key.cool:active,
-  .console-key.cool.is-pressed {
-    background: radial-gradient(circle at 50% 50%, rgba(225, 250, 255, 0.55) 0%, rgba(65, 188, 255, 0.28) 75%, rgba(5, 30, 58, 0.35) 100%);
-    box-shadow:
-      0 0 28px rgba(87, 199, 255, 0.9),
-      inset 0 3px 9px rgba(4, 24, 48, 0.72),
-      inset 0 0 12px rgba(220, 248, 255, 0.8);
-  }
-  .console-key.frost:active,
-  .console-key.frost.is-pressed {
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6) 0%, rgba(190, 228, 255, 0.28) 75%, rgba(25, 45, 68, 0.32) 100%);
-    box-shadow:
-      0 0 28px rgba(230, 246, 255, 0.95),
-      inset 0 3px 9px rgba(18, 34, 52, 0.68),
-      inset 0 0 12px rgba(255, 255, 255, 0.9);
+      0 1px 2px rgba(0, 0, 0, 0.9),
+      inset 0 4px 10px rgba(0, 0, 0, 0.65),
+      inset 0 0 14px rgba(255, 255, 255, 0.65);
   }
 
-  /* Ударная световая волна при нажатии */
-  .key-ripple {
+  /* Радиальная вспышка при нажатии */
+  .key-flash {
     position: absolute;
     inset: 0;
-    border-radius: 7px;
+    border-radius: 8px;
     pointer-events: none;
     opacity: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.15) 55%, transparent 80%);
   }
-  .console-key.is-pressed .key-ripple {
-    animation: keyFlash 0.38s ease-out forwards;
+  .render-key.is-pressed .key-flash {
+    animation: pressPulse 0.36s ease-out forwards;
   }
-  @keyframes keyFlash {
-    0%   { opacity: 0.95; transform: scale(0.75); box-shadow: inset 0 0 14px #fff; }
-    100% { opacity: 0; transform: scale(1.18); box-shadow: inset 0 0 2px transparent; }
+  @keyframes pressPulse {
+    0%   { opacity: 0.95; transform: scale(0.75); }
+    100% { opacity: 0; transform: scale(1.22); }
   }
 
-  /* Индикатор кулдауна внизу клавиши */
-  .key-cd-bar {
+  /* Полоса перезарядки (кулдауна) внизу клавиши */
+  .cd-stripe {
     position: absolute;
-    left: 0;
     bottom: 0;
-    height: 3.5px;
+    left: 0;
+    height: 4px;
     width: 0%;
-    background: rgba(10, 12, 16, 0.85);
-    box-shadow: 0 -1px 4px rgba(255, 255, 255, 0.45);
-    pointer-events: none;
+    background: #07080b;
+    box-shadow: 0 -1px 4px rgba(255, 255, 255, 0.55);
+    z-index: 3;
+  }
+  .btn-cd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+  .btn-cd.cooling {
+    color: var(--amber);
   }
 
-  /* ================= 5. ИНТЕРАКТИВНЫЙ D-PAD ================= */
-  .dpad-zone {
-    position: absolute;
-    left: 8.71%;
-    top: 9.52%;
-    width: 6.85%;
-    height: 11.51%;
-    z-index: 6;
-  }
-  .dpad-btn {
-    position: absolute;
-    appearance: none;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    border-radius: 4px;
-    transition: background 0.1s, box-shadow 0.1s, transform 0.06s;
-  }
-  .dpad-btn:hover { background: rgba(255, 255, 255, 0.08); }
-  .dpad-btn:active,
-  .dpad-btn.is-pressed {
-    background: rgba(0, 0, 0, 0.26);
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
-    transform: scale(0.94);
-  }
-  .dpad-up    { left: 33%; top: 4%;  width: 34%; height: 31%; }
-  .dpad-down  { left: 33%; top: 65%; width: 34%; height: 31%; }
-  .dpad-left  { left: 4%;  top: 33%; width: 31%; height: 34%; }
-  .dpad-right { left: 65%; top: 33%; width: 31%; height: 34%; }
-
-  /* ================= 6. ЭКРАН TWITCH CHAT SIMULATOR ================= */
-  .chat-lcd-screen {
-    position: absolute;
-    left: 38.76%;
-    top: 79.76%;
-    width: 15.25%;
-    height: 11.11%;
-    background: linear-gradient(180deg, #0c1210 0%, #101815 100%);
-    border-radius: 4px;
-    padding: 0.45% 0.65%;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.92);
+  /* Экран Twitch Chat Simulator */
+  .chat-lcd {
+    background: linear-gradient(180deg, #0b110f 0%, #0f1714 100%);
+    border: 2px solid #060709;
+    border-radius: 7px;
+    padding: 10px 12px;
+    box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.95), 0 1px 0 var(--edge-light);
     display: flex;
     flex-direction: column;
     font-family: var(--font-mono);
-    z-index: 6;
-    overflow: hidden;
+    font-size: 11px;
   }
-  .chat-lcd-title {
-    font-size: clamp(7.5px, 0.68vw, 10px);
-    letter-spacing: 0.06em;
-    color: #7d9b8e;
-    border-bottom: 1px solid #1b2923;
-    padding-bottom: 2px;
-    margin-bottom: 3px;
-    flex: 0 0 auto;
+  .chat-lcd-head {
+    color: #779488;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #1a2822;
   }
-  .chat-lcd-feed {
-    flex: 1;
-    overflow-y: auto;
+  .chat-lcd-log {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    scrollbar-width: none;
+    gap: 5px;
+    max-height: 92px;
+    overflow-y: auto;
   }
-  .chat-lcd-feed::-webkit-scrollbar { display: none; }
-  .chat-line {
-    font-size: clamp(8px, 0.72vw, 10.5px);
-    line-height: 1.24;
-    color: #d4e6de;
-    animation: msgIn 0.16s ease-out;
-  }
-  @keyframes msgIn {
-    from { opacity: 0; transform: translateY(3px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .chat-line .u { color: #5ec8ff; }
-  .chat-line .s { color: var(--amber); }
+  .chat-msg { line-height: 1.35; color: #d0e3da; }
+  .chat-msg .u { color: #5ec8ff; }
+  .chat-msg .s { color: var(--amber); }
 
-  /* ================= 7. ПРАВАЯ ПАНЕЛЬ: PATCHBAY И КОМАНДЫ ================= */
-  .patchbay-input {
-    position: absolute;
-    left: 57.29%;
-    top: 53.31%;
-    width: 34.67%;
-    height: 4.37%;
-    background: #171a1d;
-    border: 1px solid #2b3038;
-    border-radius: 5px;
-    padding: 0 0.85%;
+  /* ================= ПРАВАЯ КОЛОНКА: ТЕХНИЧЕСКИЙ МАНУАЛ ================= */
+  .manual-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 4px;
+  }
+
+  .cartridge-plate {
+    display: inline-block;
+    align-self: flex-start;
+    background: var(--cream);
+    color: var(--cream-ink);
+    font-family: var(--font-tech);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 6px 14px;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  .main-heading {
+    margin: 12px 0 0;
+    font-size: clamp(28px, 3vw, 39px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .lead-copy {
+    margin: 12px 0 16px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #b7bfcc;
+  }
+
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tech-tag {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #cfd6e2;
+    background: #181b22;
+    border: 1px solid #2c313d;
+    padding: 5px 10px;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .block-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #292e3a;
+    font-family: var(--font-tech);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+  .block-title .idx { color: var(--amber); }
+
+  .input-caption {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .twitch-input {
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: 6px;
+    border: 1px solid #303644;
+    background: var(--recess);
     color: var(--ink);
     font-family: var(--font-mono);
-    font-size: clamp(11px, 1.02vw, 15px);
-    letter-spacing: 0.03em;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
-    z-index: 6;
-    user-select: text;
+    font-size: 14.5px;
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.8), 0 1px 0 var(--edge-soft);
   }
-  .patchbay-input::placeholder { color: #5b6370; }
-  .patchbay-input:focus {
+  .twitch-input::placeholder { color: var(--dim); }
+  .twitch-input:focus {
     outline: none;
     border-color: var(--amber);
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(255, 148, 41, 0.28);
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 148, 41, 0.25);
   }
 
-  .patchbay-url {
-    position: absolute;
-    left: 57.29%;
-    top: 59.92%;
-    width: 25.00%;
-    height: 4.37%;
-    background: #171a1d;
-    border: 1px solid #282d35;
-    border-radius: 5px;
-    padding: 0 0.75%;
+  .url-action-row {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .url-display {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 6px;
+    border: 1px solid #282d38;
+    background: var(--recess);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: #e2eaf7;
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
-    font-family: var(--font-mono);
-    font-size: clamp(9.5px, 0.82vw, 12.5px);
-    color: #e4ecf8;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
-    z-index: 6;
-    user-select: text;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
   }
-  .patchbay-url.empty { color: #67707e; }
+  .url-display.empty { color: var(--dim); }
 
-  .patchbay-copy {
-    position: absolute;
-    left: 82.59%;
-    top: 59.92%;
-    width: 9.38%;
-    height: 4.37%;
+  .btn-copy {
     appearance: none;
-    border: 1px solid #0b0d10;
-    border-radius: 5px;
-    background: linear-gradient(180deg, #ffaa44 0%, #ed7016 100%);
-    color: #160902;
+    border: 1px solid #090b0e;
+    border-radius: 6px;
+    padding: 0 18px;
+    background: linear-gradient(180deg, #ffaa44 0%, #f07218 100%);
+    color: #160a02;
     font-family: var(--font-sans);
-    font-size: clamp(9px, 0.76vw, 11.5px);
+    font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 0 4px;
-    box-shadow:
-      0 3px 12px rgba(237, 112, 22, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    transition: transform 0.07s ease, filter 0.15s ease, background 0.15s ease;
-    z-index: 6;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(240, 114, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: filter 0.15s, transform 0.08s;
   }
-  .patchbay-copy:hover:not(:disabled) { filter: brightness(1.07); }
-  .patchbay-copy:active:not(:disabled) { transform: translateY(1.5px) scale(0.98); }
-  .patchbay-copy:disabled {
-    background: #232730;
-    color: #5f6775;
+  .btn-copy:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn-copy:active:not(:disabled) { transform: translateY(1px); }
+  .btn-copy:disabled {
+    background: #222630;
+    color: var(--dim);
     box-shadow: none;
     cursor: not-allowed;
   }
-  .patchbay-copy.copied {
-    background: linear-gradient(180deg, #58f2ab 0%, #27c47d 100%);
-    color: #031c11;
-    box-shadow: 0 3px 12px rgba(56, 229, 153, 0.4);
-  }
-  .patchbay-copy svg {
-    width: clamp(10px, 0.85vw, 13px);
-    height: clamp(10px, 0.85vw, 13px);
-    flex: 0 0 auto;
+  .btn-copy.copied {
+    background: linear-gradient(180deg, #58f2ab 0%, #28c77f 100%);
+    color: #041d12;
+    box-shadow: 0 4px 16px rgba(56, 229, 153, 0.35);
   }
 
-  /* Кликабельные строки в таблице команд 02 */
-  .cmd-hotspot {
-    position: absolute;
-    left: 57.29%;
-    width: 34.67%;
-    height: 2.95%;
-    appearance: none;
-    border: 0;
-    border-left: 2px solid transparent;
+  .quick-steps {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    color: #c5ccd8;
+  }
+  .quick-steps li b {
+    color: var(--amber);
+    font-family: var(--font-mono);
+    margin-right: 6px;
+  }
+
+  .res-callout {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 5px;
+    background: rgba(255, 148, 41, 0.08);
+    border-left: 3px solid var(--amber);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #cfd6e2;
+  }
+  .res-callout code {
+    font-family: var(--font-mono);
+    background: rgba(0, 0, 0, 0.45);
+    padding: 1px 5px;
     border-radius: 3px;
-    background: transparent;
-    cursor: pointer;
-    z-index: 6;
-    transition: background 0.14s, border-color 0.14s;
+    color: var(--ink);
   }
-  .cmd-hotspot:hover {
-    background: rgba(255, 148, 41, 0.10);
-    border-left-color: var(--amber);
-  }
-  .cmd-hotspot:active {
-    background: rgba(255, 148, 41, 0.22);
-  }
-  .cmd-hotspot[data-idx="0"] { top: 76.05%; }
-  .cmd-hotspot[data-idx="1"] { top: 79.15%; }
-  .cmd-hotspot[data-idx="2"] { top: 82.25%; }
-  .cmd-hotspot[data-idx="3"] { top: 85.35%; }
 
-  /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ (< 820px) ================= */
-  @media (max-width: 820px) {
-    body { padding: 10px; justify-content: flex-start; }
-    .console-stage {
-      aspect-ratio: auto;
-      background-image: none;
-      background: #171a20;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .clock-screen, .dpad-zone, .cmd-hotspot { display: none; }
-    .crt-viewport {
-      position: relative;
-      left: auto; top: auto; width: 100%; height: auto;
-      aspect-ratio: 16 / 9;
-    }
-    .mobile-controls {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .console-key {
-      position: relative;
-      left: auto !important; top: auto !important; width: 100% !important; height: 48px;
-      background: #232731;
-      border: 1px solid #353b4a;
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-    .console-key::after {
-      content: attr(data-cmd);
-    }
-    .chat-lcd-screen {
-      position: relative;
-      left: auto; top: auto; width: 100%; height: 96px;
-    }
-    .patchbay-input, .patchbay-url, .patchbay-copy {
-      position: relative;
-      left: auto; top: auto; width: 100%; height: 42px;
-      font-size: 13px;
-    }
+  .cmd-card {
+    border: 1px solid #282d38;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #14171d;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  table.cmd-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  table.cmd-grid tr {
+    cursor: pointer;
+    transition: background 0.14s;
+  }
+  table.cmd-grid td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #222631;
+    vertical-align: middle;
+  }
+  table.cmd-grid tr:last-child td { border-bottom: none; }
+  table.cmd-grid tr:hover td { background: rgba(255, 148, 41, 0.06); }
+  .col-cmd code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .col-cmd span {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-left: 5px;
+  }
+  .col-desc { color: #cbd2de; }
+  .col-cd {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .footnote {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.45;
+  }
+
+  .bottom-stamp {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #222631;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    color: var(--dim);
+  }
+
+  @media (max-width: 1140px) {
+    .top-deck { grid-template-columns: 1fr; }
+    .main-deck { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .cartridge-bay { grid-template-columns: 1fr; }
+    .deck-grid { grid-template-columns: 1fr; }
+    .url-action-row { flex-direction: column; }
+    .btn-copy { justify-content: center; padding: 13px; }
+    .col-cd { white-space: normal; }
   }
 </style>
 </head>
 <body>
 
-<div class="asset-notice" id="asset-notice">
-  <span>Положи картинку рендера рядом с <code>index.html</code> под именем <code>console-bg.jpg</code></span>
-  <button class="asset-pick-btn" id="pick-bg-btn" type="button">Выбрать файл с диска...</button>
-  <input type="file" id="pick-bg-input" accept="image/*" hidden>
-</div>
+<div class="console-wrap">
 
-<main class="console-stage" id="console-stage" aria-label="VERSTELL SYSTEM-01 Консоль оверлеев">
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ КОНСОЛИ -->
+  <header class="top-deck">
+    <div class="hw-panel brand-module">
+      <span class="screw tl"></span><span class="screw tr"></span>
+      <span class="screw bl"></span><span class="screw br"></span>
 
-  <!-- 1. CRT-МОНИТОР С ТВОИМ ПРОЗРАЧНЫМ ОВЕРЛЕЕМ -->
-  <div class="crt-viewport bg-alpha" id="crt-viewport">
-    <iframe id="overlay-frame" src="./snow/?demo=1&bg=0" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
-    <div class="crt-glass-fx"></div>
-    <div class="crt-osd" id="crt-osd">&gt; !снег</div>
-    <a class="demo-popout" href="./snow/?bg=1&demo=1" target="_blank" rel="noopener">Открыть демо ↗</a>
-  </div>
+      <!-- 3D D-Pad из рендера с наклоном при нажатии -->
+      <div class="dpad-well" id="dpad-well" aria-label="Крестовина управления">
+        <img class="dpad-sprite" src="data:image/webp;base64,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" alt="3D D-Pad">
+        <button class="dpad-hit up" type="button" data-dir="up" title="Предыдущая команда"></button>
+        <button class="dpad-hit down" type="button" data-dir="down" title="Следующая команда"></button>
+        <button class="dpad-hit left" type="button" data-dir="left" title="Фон экрана влево"></button>
+        <button class="dpad-hit right" type="button" data-dir="right" title="Фон экрана вправо"></button>
+      </div>
 
-  <!-- 2. ПЕРЕКЛЮЧАТЕЛИ ФОНА ПОД ПРОЗРАЧНЫЙ ОВЕРЛЕЙ -->
-  <button class="bg-switch active" type="button" data-bg="bg-alpha" title="Прозрачная сетка (Alpha Grid)" aria-label="Alpha Grid"></button>
-  <button class="bg-switch" type="button" data-bg="bg-dark" title="Тёмный фон экрана" aria-label="Dark Screen"></button>
-  <button class="bg-switch" type="button" data-bg="bg-light" title="Светлый фон экрана" aria-label="Light Screen"></button>
-
-  <!-- 3. ЖИВЫЕ 7-СЕГМЕНТНЫЕ ЧАСЫ -->
-  <div class="clock-screen" aria-label="Системное время">
-    <svg id="seven-seg-clock" viewBox="0 0 248 42"></svg>
-  </div>
-
-  <!-- 4. D-PAD (КЛИКАБЕЛЬНЫЕ НАПРАВЛЕНИЯ) -->
-  <div class="dpad-zone" aria-label="Крестовина управления">
-    <button class="dpad-btn dpad-up" type="button" data-dir="up" title="Предыдущая команда"></button>
-    <button class="dpad-btn dpad-down" type="button" data-dir="down" title="Следующая команда"></button>
-    <button class="dpad-btn dpad-left" type="button" data-dir="left" title="Переключить фон влево"></button>
-    <button class="dpad-btn dpad-right" type="button" data-dir="right" title="Переключить фон вправо"></button>
-  </div>
-
-  <!-- 5. 4 ПОДСВЕЧЕННЫЕ КЛАВИШИ С ВИЗУАЛИЗАЦИЕЙ НАЖАТИЯ -->
-  <div class="mobile-controls">
-    <button class="console-key warm" type="button" data-idx="0" data-cmd="!снег" data-cd="3000" data-msg="Человечек с метлой вышел чистить снег" title="!снег (клавиша 1)">
-      <span class="key-ripple"></span>
-      <span class="key-cd-bar"></span>
-    </button>
-    <button class="console-key warm" type="button" data-idx="1" data-cmd="!почистить" data-cd="4500" data-msg="Snowplow deployed" title="!почистить (клавиша 2)">
-      <span class="key-ripple"></span>
-      <span class="key-cd-bar"></span>
-    </button>
-    <button class="console-key cool" type="button" data-idx="2" data-cmd="!снегопад" data-cd="5000" data-msg="Густой снегопад запущен на 30 сек" title="!снегопад (клавиша 3)">
-      <span class="key-ripple"></span>
-      <span class="key-cd-bar"></span>
-    </button>
-    <button class="console-key frost" type="button" data-idx="3" data-cmd="!снеговик" data-cd="3500" data-msg="Зритель лепит снеговика из сугроба" title="!снеговик (клавиша 4)">
-      <span class="key-ripple"></span>
-      <span class="key-cd-bar"></span>
-    </button>
-  </div>
-
-  <!-- 6. ЭКРАН TWITCH CHAT SIMULATOR -->
-  <div class="chat-lcd-screen" aria-live="polite">
-    <div class="chat-lcd-title">TWITCH CHAT SIMULATOR</div>
-    <div class="chat-lcd-feed" id="chat-log">
-      <div class="chat-line"><span class="u">user_01:</span> !снег</div>
-      <div class="chat-line"><span class="u">user_02:</span> !снеговик</div>
-      <div class="chat-line"><span class="s">[SYSTEM]:</span> Console ready</div>
+      <div class="brand-info">
+        <h2>VERSTELL // SYSTEM-01</h2>
+        <p>STREAM OVERLAYS ENGINE</p>
+      </div>
     </div>
-  </div>
 
-  <!-- 7. PATCHBAY: ВВОД НИКА И КОПИРОВАНИЕ ССЫЛКИ -->
-  <input id="chan" class="patchbay-input" type="text" placeholder="например, GUACAMOLEMOLLY" autocomplete="off" spellcheck="false" aria-label="Ник на Twitch">
+    <!-- Отсек картриджей с 3D-картинками из рендера -->
+    <div class="hw-panel cartridge-bay" aria-label="Слоты картриджей">
+      <!-- Слот 1: Активный 3D-картридж с пиксель-арт стикером -->
+      <div class="slot-unit">
+        <div class="slot-caption active">CARTRIDGE 1 [ENGAGED &amp; GLOWING]</div>
+        <div class="slot-socket glowing">
+          <button class="cart1-trigger" id="cart1-btn" type="button" title="Картридж VER-01 // SNOW установлен">
+            <img class="cart1-img" src="data:image/webp;base64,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" alt="Картридж VER-01 SNOW">
+          </button>
+          <div class="cart-bottom-led">ENGAGED</div>
+        </div>
+      </div>
 
-  <div class="patchbay-url empty" id="linkout">Впиши ник на Twitch — здесь появится ссылка</div>
+      <!-- Слот 2: 3D-порт с золотыми пинами -->
+      <div class="slot-unit">
+        <div class="slot-caption">[SLOT 02]</div>
+        <div class="slot-socket">
+          <img class="slot2-img" src="data:image/webp;base64,UklGRpQLAABXRUJQVlA4WAoAAAAQAAAAowAASAAAQUxQSCcAAAABUNu2jaT9l857rcpLREwAmkPtI+QuoRcIwee/898fCH6YdtjdoBkAVlA4IEYLAACQLgCdASqkAEkAPh0KhEEhBYcl+AQAcS0s5dS5/3HX1qpsrHgnhLZ9DQlBr9BUh+QJyOR4t+PRX8ltxefM26fKl7u9heTZuZ9C/rQ+H/IX2u8I9rD+u/lJ/RPVJ/o+8wlm8nT7N/g/ti+ITtf6c+xX8H/5//XPzF/r3y/4PP2n1AP5F/P/9z/ePy0+WP/Y83/1B/vfuH+wv+Zf07/K/3P8mPCF6N37SBcDVDDlrC7bAGXcJ4GV7UiW6J5+04l2E1swMgLHJAe63Q8X+KzYTBFIjG7yuJZMubGESfLXA22LLXPwWDmbc2gYWXI1J0cRnmkRmVhoxtd0FV6O9PmBUvr+9paO8Z1Q92I0PDI37E42Gpbjc06H6B+1mrcUaAiZnlo9R1DqTnozjWKWO5tMX6V8q9j4DKpmS4oLwn686YrLkN8hvvF9fLAGJwUDIq8eSiIr92CGoG27Ook2uG3UkhHtjlt7eFBpt4qy4drQICcpOD5Vxj2DPCmbPatCAAAA/v+qF69ME2Z+X4LwVB/ODKHnU7hHBzVy3JAW1LXWdWrYPcPhF0Fper7Hw57Iq4lBVSQ57W0TdrVGiJEmBrIBufpnCY3MbTnNdhVm4KvQLht9Sq4uuWEAVxTjDY9WvNkpbrOFzv2ad8YE9rOe1SptRQUr9PjlgY/yGkvCKWhtJ/5FXGB2PE1Klz4rhKJAbPWyrC60P4sK3HdhjRietuY6gEpHcjQb3NCcuxZl4G0XSoTfACslhbWWUI63kmdyjfTGYbsy7ecDNOkeBWVlANWGzL28WbN8FKn9tYRdCnQo/FpU0XGZK8a8XCXUbUFMf6nX2kHIaroagigLg1w1iAxlKTxGhqdLjOwnCi9cvUF2hIMdf82tzd5IyVwgTl7RxJXPQN3C+jfYgfq+z/l0396WIn8bhszeZ476wRT1t6enrDD64HDL1aLzgsc1V/FrpsbhOYJMno8l+XYqsPZyj5Fej+wNdTNRllrv11gofCDYjqZ3/bVXXcZlE6M5WQSKZGD5dd4FZ1MutfeAa3qmxsN+kzEnhR7B/cpkvMwLDG6Cs+bdbaxkWhpAo63TffsUWf0+40nDtJpJXo6KEGvruYDCDaDkpbAQLdj4iX81uIWRlFAg3c8+paOPbsp7nglzUNz4MNv0ryEkMtBou1fnDmFyP5WOlyNPehJOoM16NhFwBxHhq8yPoGDMlE3c8fJR+UBMKXoWgkvL/ojfD4P/vRfPSLed6YwNicXE257feUVXT2B15WAnKAl0dDl2OEWf91wjwSf9unik1NAZi6Ml18ZmP9T0zwDNEbumhWCN7TeTKTBjSV8SlKzPnMdx1VNpG37QfVWSiIWsJ4MJZTc1B4aZEreMUiX5CZ67LZZbO1KewV9DUSuc5tpTdofT4vUJilMv0tIPXhhEerKajIjTuiCgEI/t3mo57JThYecLXBNrEUIX7HvzacZq7gl6HGz5Un/a8sItm7Yc6tBjnz1SH4Sa6XnXHmloktVF6rKWkGQaQN28+TtGa1nLRGnu9yI9JYJERSPhfZBTh2VGAImue7CrEYjj6cSkyjr2V94rj+ypwaS989O469WeoOFVtrTAuvxC6T6mknWxFyATsZr/c7n8vouJqZMUwPq8QWn8zeHROLJHZ/Bsq9y84Z+vHIc67AuUTMui3yax9TlHQgOl2hhPgXBxNx51/O8JtTpnre5VrQ1P1XplwavlauI6bjCTlWamN7O+F99Q5tTI77UNVPND1/ZmYz8JZIzmL4/P47m+q/6dus2aRna0PjS0ZH3Zj7mWa7UDJpW6a6XJLbSLYoPcsv8VnTO/c1PWijVSTOCURYFMWaruTScDFBTUw3C/ib4YvtMxo7ckVlFNTk8Zq/x0jZhvUIb0eaBwR9P2Q4HCCXeyehUJdHuBpP1ZcrW7JuI4yTRLNa20E/k9MGxFV6vz7gFGDnIDKvw5+MrFjNJhMpnQIhYjH8Vf+VbyrOS9C0aFyqCO9E++GnC0bzb3bHbDe0CMA06kjNr6gJDTH/OWrcwBFNKkL3isQmgzNq3RN2GYPDxPIhQQJe7kwUsqvDbRYir3+VLnhbpFG/9iqrz7M64F405WRgjBAPbd8Qe9XD6zKmDrj5fF/b62BdHMavYe+yDUOLJsSV4zv4nR9uRdED910fcau8vXq9R85AmYv2PEbB6hcUIoRCCQ3bk1u/PpfNjBKLCciTiFl+qsccbt68mG93XzLRhMmZyMEbvsLsFIGYSl1j7PYEbPdjf06Gf56nksP6EOxRnHC2RA7aRRtBuP7WKJ1jOBuKX1zznIWbExYi/M/R3FiQbps/d2YBM1BSbL9MLLCHjqX5wQE+0w/fMzhz7FNHTgQJ5nojTdwlh1VO5j6t7/bOrcK+3h9Ppg/UxwBWBiXEWYqOHX0q8bL+jkl60oTBYuop90eMNugictfZINGJBkiiAoWyF6Eo7kv03XX38t6zpr27OXYxOHCuBJv/BnECTIRZOLugN2vhQQP5dosRdZRCAjo7TQxjd+o5upDo7+wUGHf2dEkvK7KxTCk+ONb/cd60En78uDQRuMQ/eAOmE1MxUUr7Ic9K/6xUu0khB/kUKFVR31HmfGh46JCrBX65kNh03JI1fej7tUvLja/cJZFpZ2nifM3LQiQPH/NZkMbXStL63gfTw2H2vtTt+PbQhHggdHXitWH/93J13Xl/uelCV0q6X7rEu/+30wmRh2lTo16gK5i3Ik4MmSQ+oy8XQIOveF9cXJy00nDSgZZ4gCVnlhpgeCv+zfpKRrTIIfr9EI6i/006TN+c6P8KkqNZtiFGv+uhgV814FOhYEc7MXMu+mZfS7vSvdsRMft/YnJRneeHE39ZEejVMerwJ/BqvgwBvnFAwuZwOFIwIh5fDiD3bAW3Xg/0zT25003+VsNjyk3HvQYgDv3cI0+zyijD7PYo19WF/wY9JMqO5v4l2T3wfTsb38HJtcMmqgxBFqH7TnyEMVefc4uLMiPNa4bkX+krW2a9dqUWjZEU+k+/LJv9gzSei+vgbDwGWx+6GmWUdKzxjCX9f5/Z/m/D7q98PdDj5ZMxwhrAr3E09N68L/Fq9RgrPHHB5t2Yo5kuTf0NcIZTOIn2LPIEq0WMDkeK/iKQjKJr4ZdpMC6ucsdHRudhf8EAp/2b4dMwn+5z8y30umlzRxQpi8YUp3ymNinbhW62sZ79PThpjsYnUeimSait1MkjdpwhSf2XdtefLNZ/vBH5DfQnBHciQYtP6qN67Desa6N0+Yt4EY0mSX+ih/I468+cP+tBM2z4HMIiDJp7pJUMfFB8DSYSQvRcg1v/irke2R3BYmAznFMs0CT2VfADk1EpjIX4uIwps63VKOonbhDaWZGQq4ImH0eskYDy2Pdk3L9BMoZcwCqYn2/TliCFRcFlUiM81jV1JGhKyKUivy9mYP/VSAP6POhtqyG3zM8r8J18XCbXdm7bPigL7SBgSoUg4LuSR9mBMZsHSG6DnDkgoJzqjcfJwTY6EOwqGXN70DUkTnOUW4nVVkPALjh4WoEn5mJiM2dfkx+LaSTDuOeyq6Qp5ggBYq3eW07Ki6tVRjVLBDR1g+eSrPhJYr/2rfIBlRttZO9Y1uEDHF2ZF2ZDoLIwp7qXzYh9tVN0jameyQNztGiEnLwF6CPn1UCKelgnlYQjSb0mN7+OLAfKu0ZLHsRw+vUg8hgzw2bgshqWdgySng5vLMHiFpyOnvjCD2986B6426wzSKomql/rYtOyq78+4NS8JaICvszwGW8MW+oZY7a47R+h7Gwq3nFP7ea8H6JfcSrbUawqYpDpMAMAe8YptwnJ5h+B2hEzvJjipDptPstJOrTjPaL6CoAAA=" alt="Разъём картриджа Slot 02">
+          <div class="slot-sub-tag">VER-02 // IN DEV</div>
+        </div>
+      </div>
 
-  <button class="patchbay-copy" id="copylink" type="button" disabled>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="9" y="9" width="13" height="13" rx="2"/>
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-    </svg>
-    <span id="copy-label">Скопировать ссылку</span>
-  </button>
+      <!-- Слот 3: Зарезервированный слот -->
+      <div class="slot-unit">
+        <div class="slot-caption">[SLOT 03]</div>
+        <div class="slot-socket">
+          <div class="slot-shutter">
+            <span>VER-03 // SLOT RESERVED</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  <!-- 8. КЛИКАБЕЛЬНЫЕ СТРОКИ ТАБЛИЦЫ КОМАНД -->
-  <button class="cmd-hotspot" type="button" data-idx="0" title="Тест команды !снег"></button>
-  <button class="cmd-hotspot" type="button" data-idx="1" title="Тест команды !почистить"></button>
-  <button class="cmd-hotspot" type="button" data-idx="2" title="Тест команды !снегопад"></button>
-  <button class="cmd-hotspot" type="button" data-idx="3" title="Тест команды !снеговик"></button>
+    <!-- Модуль LED-часов -->
+    <div class="hw-panel clock-module">
+      <div class="led-bezel">
+        <svg id="seven-seg-clock" viewBox="0 0 248 42" aria-label="Системные часы"></svg>
+      </div>
+      <div class="console-status"><span class="dot"></span><span>[• CONSOLE ONLINE // TWITCH FEED]</span></div>
+    </div>
+  </header>
 
-</main>
+  <!-- ОСНОВНАЯ ПАНЕЛЬ КОНСОЛИ -->
+  <main class="main-deck">
+
+    <!-- ЛЕВАЯ КОЛОНКА: CRT-МОНИТОР И ПУЛЬТ -->
+    <section class="left-stack">
+      <div class="hw-panel crt-housing">
+        <span class="screw tl"></span><span class="screw tr"></span>
+        <span class="screw bl"></span><span class="screw br"></span>
+
+        <div class="crt-header-bar">
+          <span>ARCADE TEST MONITOR // CRT-16:9</span>
+          <div class="bg-toggles" role="group" aria-label="Переключение фона">
+            <button class="bg-toggle active" type="button" data-bg="bg-alpha">[ALPHA GRID]</button>
+            <button class="bg-toggle" type="button" data-bg="bg-dark">[DARK SCREEN]</button>
+            <button class="bg-toggle" type="button" data-bg="bg-light">[LIGHT SCREEN]</button>
+          </div>
+          <span>1920×1080 • TRANSPARENT</span>
+        </div>
+
+        <div class="crt-outer-molding">
+          <div class="crt-inner-bezel">
+            <div class="crt-glass bg-alpha" id="crt-glass">
+              <iframe id="overlay-frame" src="./snow/?demo=1&bg=0" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
+              <div class="crt-overlay-fx"></div>
+              <div class="crt-osd" id="crt-osd">&gt; !снег</div>
+              <a class="demo-popout" href="./snow/?bg=1&demo=1" target="_blank" rel="noopener">Открыть демо ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- НИЖНИЙ ПУЛЬТ С 3D-КЛАВИШАМИ ИЗ РЕНДЕРА И ЧАТОМ -->
+      <div class="hw-panel control-deck">
+        <span class="screw tl"></span><span class="screw bl"></span><span class="screw br"></span>
+
+        <div class="deck-top">
+          <span>CONSOLE INTERACTION // TEST BUTTONS [KEYS 1–4]</span>
+          <div class="speaker-vents" aria-hidden="true"></div>
+        </div>
+
+        <div class="deck-grid">
+          <div class="buttons-cluster">
+            <!-- !снег -->
+            <div class="btn-unit">
+              <span class="btn-cmd">!снег</span>
+              <div class="key-socket glow-warm">
+                <button class="render-key" type="button" data-idx="0" data-cmd="!снег" data-cd="3000" data-label="90s CD" data-msg="Человечек с метлой вышел чистить снег">
+                  <img src="data:image/webp;base64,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" alt="Кнопка !снег">
+                  <span class="key-flash"></span>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd">90s CD</span>
+            </div>
+
+            <!-- !почистить -->
+            <div class="btn-unit">
+              <span class="btn-cmd">!почистить</span>
+              <div class="key-socket glow-warm">
+                <button class="render-key" type="button" data-idx="1" data-cmd="!почистить" data-cd="4500" data-label="45s CD" data-msg="Snowplow deployed">
+                  <img src="data:image/webp;base64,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" alt="Кнопка !почистить">
+                  <span class="key-flash"></span>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd">45s CD</span>
+            </div>
+
+            <!-- !снегопад -->
+            <div class="btn-unit">
+              <span class="btn-cmd">!снегопад</span>
+              <div class="key-socket glow-cool">
+                <button class="render-key" type="button" data-idx="2" data-cmd="!снегопад" data-cd="5000" data-label="60s CD" data-msg="Густой снегопад запущен на 30 сек">
+                  <img src="data:image/webp;base64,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" alt="Кнопка !снегопад">
+                  <span class="key-flash"></span>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd">60s CD</span>
+            </div>
+
+            <!-- !снеговик -->
+            <div class="btn-unit">
+              <span class="btn-cmd">!снеговик</span>
+              <div class="key-socket glow-frost">
+                <button class="render-key" type="button" data-idx="3" data-cmd="!снеговик" data-cd="3500" data-label="20s CD" data-msg="Зритель лепит снеговика из сугроба">
+                  <img src="data:image/webp;base64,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" alt="Кнопка !снеговик">
+                  <span class="key-flash"></span>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd">20s CD</span>
+            </div>
+          </div>
+
+          <!-- Экран Twitch Chat Simulator -->
+          <div class="chat-lcd">
+            <div class="chat-lcd-head">TWITCH CHAT SIMULATOR</div>
+            <div class="chat-lcd-log" id="chat-log">
+              <div class="chat-msg"><span class="u">user_01:</span> !снег</div>
+              <div class="chat-msg"><span class="u">user_02:</span> !снеговик</div>
+              <div class="chat-msg"><span class="s">[SYSTEM]:</span> Snowplow deployed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПРАВАЯ КОЛОНКА: ТЕХНИЧЕСКИЙ МАНУАЛ -->
+    <section class="manual-pane">
+      <div>
+        <span class="cartridge-plate">CARTRIDGE 01 // VER-01 // SNOW OVERLAY</span>
+        <h1 class="main-heading">Интерактивный снег для Twitch-стрима</h1>
+        <p class="lead-copy">Живые оверлеи: зрители управляют погодой и персонажами прямо из чата Twitch. Чистят сугробы метлой, вызывают снегоуборщик и лепят снеговиков.</p>
+        <div class="tags-row">
+          <span class="tech-tag">[OBS Browser Source]</span>
+          <span class="tech-tag">[Twitch Chat]</span>
+          <span class="tech-tag">[Прозрачный фон]</span>
+          <span class="tech-tag">[Любое разрешение]</span>
+        </div>
+      </div>
+
+      <!-- 01 // ПОДКЛЮЧЕНИЕ КАНАЛА -->
+      <div>
+        <div class="block-title">
+          <span class="idx">01 //</span>
+          <span>ПОДКЛЮЧЕНИЕ КАНАЛА (PATCHBAY)</span>
+        </div>
+
+        <label class="input-caption" for="chan">Ник на Twitch</label>
+        <input id="chan" class="twitch-input" type="text" placeholder="например, GUACAMOLEMOLLY" autocomplete="off" spellcheck="false">
+
+        <div class="url-action-row">
+          <div class="url-display empty" id="linkout">Впиши ник на Twitch — здесь появится готовая ссылка</div>
+          <button class="btn-copy" id="copylink" type="button" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="copy-label">Скопировать ссылку</span>
+          </button>
+        </div>
+
+        <ol class="quick-steps">
+          <li><b>1.</b>Впиши ник на Twitch</li>
+          <li><b>2.</b>Скопируй сгенерированную ссылку</li>
+          <li><b>3.</b>Добавь в OBS как источник «Браузер»</li>
+        </ol>
+
+        <div class="res-callout">
+          В свойствах источника в OBS укажи разрешение под свой экран (<code>1920×1080</code>, <code>2560×1440</code> или своё) — оверлей подстроится сам. Фон уже прозрачный, хромакей не нужен.
+        </div>
+      </div>
+
+      <!-- 02 // ТАБЛИЦА КОМАНД И КУЛДАУНЫ -->
+      <div>
+        <div class="block-title">
+          <span class="idx">02 //</span>
+          <span>ТАБЛИЦА КОМАНД И КУЛДАУНЫ (TECHNICAL MANUAL)</span>
+        </div>
+
+        <div class="cmd-card">
+          <table class="cmd-grid">
+            <tbody>
+              <tr data-cmd-idx="0" title="Нажми для теста команды !снег">
+                <td class="col-cmd"><code>!снег</code><span>(!snow)</span></td>
+                <td class="col-desc">Выбегает человечек с метлой и чистит снег</td>
+                <td class="col-cd">90с зритель / 1.5с общий</td>
+              </tr>
+              <tr data-cmd-idx="1" title="Нажми для теста команды !почистить">
+                <td class="col-cmd"><code>!почистить</code><span>(!plow)</span></td>
+                <td class="col-desc">Приезжает снегоуборочная машина и убирает весь снег разом</td>
+                <td class="col-cd">45с канал</td>
+              </tr>
+              <tr data-cmd-idx="2" title="Нажми для теста команды !снегопад">
+                <td class="col-cmd"><code>!снегопад</code><span>(!blizzard)</span></td>
+                <td class="col-desc">Густой снегопад на 30 секунд</td>
+                <td class="col-cd">60с канал</td>
+              </tr>
+              <tr data-cmd-idx="3" title="Нажми для теста команды !снеговик">
+                <td class="col-cmd"><code>!снеговик</code><span>(!snowman)</span></td>
+                <td class="col-desc">Человечек выбегает и лепит снеговика из лежащего снега</td>
+                <td class="col-cd">20с канал / 90с зритель</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">«На зрителя» — персональный лимит для конкретного зрителя. «На канал» — общий для всего чата. «Общий» — пауза между любыми командами.</p>
+      </div>
+
+      <footer class="bottom-stamp">
+        <span>ПРИМЕР: HTTPS://VERSTELL.GITHUB.IO/SNOW</span>
+        <span>VERSTELL OVERLAY ENGINE // MODEL VER-01 // MADE FOR OBS &amp; TWITCH</span>
+      </footer>
+    </section>
+
+  </main>
+</div>
 
 <script>
 (() => {
   "use strict";
 
-  // 0. Автопоиск файла рендера в папке проекта + ручной выбор для локального теста
-  const stage = document.getElementById('console-stage');
-  const notice = document.getElementById('asset-notice');
-  const candidates = [
-    './console-bg.jpg',
-    './console-bg.png',
-    './console-render.jpg',
-    './render.jpg',
-    './watermarked_img_2407994051151663280.jpg'
-  ];
-
-  const probeImages = (idx = 0) => {
-    if (idx >= candidates.length) {
-      notice.classList.add('visible');
-      return;
-    }
-    const img = new Image();
-    img.onload = () => {
-      stage.style.setProperty('--console-bg', `url('${candidates[idx]}')`);
-      notice.classList.remove('visible');
-    };
-    img.onerror = () => probeImages(idx + 1);
-    img.src = candidates[idx];
-  };
-  probeImages();
-
-  const pickBtn = document.getElementById('pick-bg-btn');
-  const pickInput = document.getElementById('pick-bg-input');
-  pickBtn.addEventListener('click', () => pickInput.click());
-  pickInput.addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    stage.style.setProperty('--console-bg', `url('${url}')`);
-    notice.classList.remove('visible');
-  });
-
-  // 1. Тактильный механический клик через Web Audio API (без внешних файлов)
+  // 1. Механический звук клика (Web Audio API)
   let audioCtx = null;
-  const playSwitchSound = () => {
+  const playClick = (pitch = 520) => {
     try {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -736,17 +1283,14 @@
         audioCtx = new Ctx();
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
-
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
-
-      gain.gain.setValueAtTime(0.14, now);
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(105, now + 0.045);
+      gain.gain.setValueAtTime(0.13, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
@@ -779,7 +1323,7 @@
     const offsets = [4, 38, 94, 128, 184, 218];
     const colonX = [79, 169];
     const chars = [str[0], str[1], str[3], str[4], str[6], str[7]];
-    let html = `<defs><filter id="ledGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+    let html = `<defs><filter id="ledGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 
     chars.forEach((ch, idx) => {
       const active = SEG_MAP[ch] || [0,0,0,0,0,0,0];
@@ -787,41 +1331,41 @@
       SEG_POLYS.forEach((pts, sIdx) => {
         html += active[sIdx]
           ? `<polygon points="${pts}" fill="#ff9d2e" filter="url(#ledGlow)"/>`
-          : `<polygon points="${pts}" fill="#24190e"/>`;
+          : `<polygon points="${pts}" fill="#22170d"/>`;
       });
       html += `</g>`;
     });
 
-    [colonX[0], colonX[1]].forEach(cx => {
-      html += `<circle cx="${cx}" cy="14" r="2.2" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
-      html += `<circle cx="${cx}" cy="28" r="2.2" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
+    colonX.forEach(cx => {
+      html += `<circle cx="${cx}" cy="14" r="2.3" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
+      html += `<circle cx="${cx}" cy="28" r="2.3" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
     });
     clockSvg.innerHTML = html;
   };
   renderLedTime();
   setInterval(renderLedTime, 1000);
 
-  // 3. Переключение фона за прозрачным оверлеем
-  const crtViewport = document.getElementById('crt-viewport');
-  const bgSwitches = Array.from(document.querySelectorAll('.bg-switch'));
+  // 3. Переключение подложки экрана за прозрачным оверлеем
+  const crtGlass = document.getElementById('crt-glass');
+  const bgBtns = Array.from(document.querySelectorAll('.bg-toggle'));
   const setBgMode = (mode) => {
-    bgSwitches.forEach(b => b.classList.toggle('active', b.dataset.bg === mode));
-    crtViewport.className = 'crt-viewport ' + mode;
+    bgBtns.forEach(b => b.classList.toggle('active', b.dataset.bg === mode));
+    crtGlass.className = 'crt-glass ' + mode;
   };
-  bgSwitches.forEach(btn => {
+  bgBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      playSwitchSound();
+      playClick(620);
       setBgMode(btn.dataset.bg);
     });
   });
 
-  // 4. Нажатие кнопок пульта, OSD-вспышка, лог чата и отправка в iframe
+  // 4. Кнопки пульта из рендера + визуализация нажатия + симулятор чата + postMessage в iframe
   const chatLog = document.getElementById('chat-log');
   const overlayFrame = document.getElementById('overlay-frame');
   const crtOsd = document.getElementById('crt-osd');
-  const keys = Array.from(document.querySelectorAll('.console-key'));
+  const keys = Array.from(document.querySelectorAll('.render-key'));
   let osdTimer = null;
-  let lastCmdIdx = 0;
+  let activeKeyIdx = 0;
 
   const showOsd = (text) => {
     crtOsd.textContent = text;
@@ -830,33 +1374,35 @@
     osdTimer = setTimeout(() => crtOsd.classList.remove('show'), 1800);
   };
 
-  const appendChat = (html) => {
-    const line = document.createElement('div');
-    line.className = 'chat-line';
-    line.innerHTML = html;
-    chatLog.appendChild(line);
-    while (chatLog.children.length > 18) {
-      chatLog.removeChild(chatLog.firstChild);
-    }
+  const pushChat = (html) => {
+    const row = document.createElement('div');
+    row.className = 'chat-msg';
+    row.innerHTML = html;
+    chatLog.appendChild(row);
+    while (chatLog.children.length > 20) chatLog.removeChild(chatLog.firstChild);
     chatLog.scrollTop = chatLog.scrollHeight;
   };
 
   keys.forEach((btn, idx) => {
     let locked = false;
-    const triggerKey = () => {
-      lastCmdIdx = idx;
-      playSwitchSound();
+    const unit = btn.closest('.btn-unit');
+    const cdText = unit ? unit.querySelector('.btn-cd') : null;
+    const defaultCdLabel = btn.dataset.label || '';
 
-      // Анимация физического нажатия + вспышка
+    const pressKey = () => {
+      activeKeyIdx = idx;
+      playClick(480 + idx * 45);
+
+      // Физическое продавливание и световая вспышка
       btn.classList.remove('is-pressed');
       void btn.offsetWidth;
       btn.classList.add('is-pressed');
-      setTimeout(() => btn.classList.remove('is-pressed'), 220);
+      setTimeout(() => btn.classList.remove('is-pressed'), 240);
 
       const cmd = btn.dataset.cmd;
       const msg = btn.dataset.msg;
       const cd = Number(btn.dataset.cd) || 3000;
-      const cdBar = btn.querySelector('.key-cd-bar');
+      const stripe = btn.querySelector('.cd-stripe');
 
       showOsd(`> ${cmd}`);
 
@@ -867,66 +1413,92 @@
       }
 
       if (locked) {
-        appendChat(`<span class="s">[COOLDOWN]:</span> ${cmd} перезаряжается...`);
+        pushChat(`<span class="s">[COOLDOWN]:</span> ${cmd} перезаряжается...`);
         return;
       }
 
       locked = true;
-      appendChat(`<span class="u">viewer:</span> ${cmd}`);
-      appendChat(`<span class="s">[SYSTEM]:</span> ${msg}`);
+      pushChat(`<span class="u">viewer:</span> ${cmd}`);
+      pushChat(`<span class="s">[SYSTEM]:</span> ${msg}`);
 
-      cdBar.style.transition = 'none';
-      cdBar.style.width = '100%';
+      stripe.style.transition = 'none';
+      stripe.style.width = '100%';
       requestAnimationFrame(() => {
-        cdBar.style.transition = `width ${cd}ms linear`;
-        cdBar.style.width = '0%';
+        stripe.style.transition = `width ${cd}ms linear`;
+        stripe.style.width = '0%';
       });
+
+      if (cdText) {
+        cdText.classList.add('cooling');
+        const endAt = performance.now() + cd;
+        const tick = () => {
+          const left = Math.max(0, endAt - performance.now());
+          if (left > 0) {
+            cdText.textContent = (left / 1000).toFixed(1) + 's';
+            requestAnimationFrame(tick);
+          } else {
+            cdText.textContent = defaultCdLabel;
+            cdText.classList.remove('cooling');
+          }
+        };
+        requestAnimationFrame(tick);
+      }
 
       setTimeout(() => { locked = false; }, cd);
     };
 
-    btn.addEventListener('click', triggerKey);
-    btn._triggerKey = triggerKey;
+    btn.addEventListener('click', pressKey);
+    btn._pressKey = pressKey;
   });
 
-  // Клик по строкам таблицы команд справа запускает соответствующую клавишу
-  document.querySelectorAll('.cmd-hotspot').forEach(spot => {
-    spot.addEventListener('click', () => {
-      const target = keys[Number(spot.dataset.idx)];
-      if (target && target._triggerKey) target._triggerKey();
+  // Клик по строкам таблицы команд справа запускает соответствующую 3D-кнопку
+  document.querySelectorAll('tr[data-cmd-idx]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const k = keys[Number(tr.dataset.cmdIdx)];
+      if (k && k._pressKey) k._pressKey();
     });
   });
 
-  // 5. Интерактивный D-Pad
-  document.querySelectorAll('.dpad-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      playSwitchSound();
-      btn.classList.add('is-pressed');
-      setTimeout(() => btn.classList.remove('is-pressed'), 160);
+  // 5. Интерактивный 3D D-Pad с наклоном
+  const dpadWell = document.getElementById('dpad-well');
+  document.querySelectorAll('.dpad-hit').forEach(hit => {
+    hit.addEventListener('click', () => {
+      const dir = hit.dataset.dir;
+      playClick(580);
+      dpadWell.dataset.tilt = dir;
+      setTimeout(() => { delete dpadWell.dataset.tilt; }, 160);
 
-      const dir = btn.dataset.dir;
       if (dir === 'left' || dir === 'right') {
-        const curIdx = bgSwitches.findIndex(b => b.classList.contains('active'));
-        const nextIdx = (curIdx + (dir === 'right' ? 1 : -1) + bgSwitches.length) % bgSwitches.length;
-        setBgMode(bgSwitches[nextIdx].dataset.bg);
-        showOsd(`> SCREEN: ${bgSwitches[nextIdx].dataset.bg.toUpperCase()}`);
+        const cur = bgBtns.findIndex(b => b.classList.contains('active'));
+        const next = (cur + (dir === 'right' ? 1 : -1) + bgBtns.length) % bgBtns.length;
+        setBgMode(bgBtns[next].dataset.bg);
+        showOsd(`> SCREEN: ${bgBtns[next].dataset.bg.toUpperCase()}`);
       } else {
-        const nextKey = (lastCmdIdx + (dir === 'down' ? 1 : -1) + keys.length) % keys.length;
-        if (keys[nextKey] && keys[nextKey]._triggerKey) keys[nextKey]._triggerKey();
+        const nextKey = (activeKeyIdx + (dir === 'down' ? 1 : -1) + keys.length) % keys.length;
+        if (keys[nextKey] && keys[nextKey]._pressKey) keys[nextKey]._pressKey();
       }
     });
   });
 
-  // Горячие клавиши 1-4 (когда фокус не в поле ввода)
+  // Отклик картриджа при клике
+  const cart1Btn = document.getElementById('cart1-btn');
+  cart1Btn.addEventListener('click', () => {
+    playClick(340);
+    cart1Btn.classList.add('reseat');
+    showOsd('> CARTRIDGE 01 // VER-01 // READY');
+    setTimeout(() => cart1Btn.classList.remove('reseat'), 200);
+  });
+
+  // Горячие клавиши 1-4
   document.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (['1', '2', '3', '4'].includes(e.key)) {
       const k = keys[Number(e.key) - 1];
-      if (k && k._triggerKey) k._triggerKey();
+      if (k && k._pressKey) k._pressKey();
     }
   });
 
-  // 6. Конструктор ссылки на оверлей и копирование
+  // 6. Конструктор ссылки на оверлей
   const chan = document.getElementById('chan');
   const out = document.getElementById('linkout');
   const cp = document.getElementById('copylink');
@@ -940,7 +1512,7 @@
       out.classList.remove('empty');
       cp.disabled = false;
     } else {
-      out.textContent = 'Впиши ник на Twitch — здесь появится ссылка';
+      out.textContent = 'Впиши ник на Twitch — здесь появится готовая ссылка';
       out.classList.add('empty');
       cp.disabled = true;
     }
@@ -950,15 +1522,15 @@
 
   cp.addEventListener('click', async () => {
     if (cp.disabled) return;
-    playSwitchSound();
+    playClick(680);
     try {
       await navigator.clipboard.writeText(out.textContent);
-    } catch (_) {
+    } catch (e) {
       const t = document.createElement('textarea');
       t.value = out.textContent;
       document.body.appendChild(t);
       t.select();
-      try { document.execCommand('copy'); } catch (__) {}
+      try { document.execCommand('copy'); } catch (_) {}
       t.remove();
     }
     const old = cpLabel.textContent;
