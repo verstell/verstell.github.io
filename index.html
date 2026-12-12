@@ -4,33 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VERSTELL // SYSTEM-01 — Оверлеи для стрима</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #111317;
-    --chassis: #191c22;
-    --chassis-dark: #13161b;
-    --chassis-hi: #232730;
-    --slot: #0d0f12;
-    --border: #0a0c0e;
-    --bevel-light: rgba(255, 255, 255, 0.07);
-    --bevel-dark: rgba(0, 0, 0, 0.65);
+    --bg: #0f1115;
+    --chassis: #1a1d24;
+    --chassis-top: #232730;
+    --chassis-bot: #13161b;
+    --recess: #0b0d10;
+    --border-dark: #07080a;
+    --rim-light: rgba(255, 255, 255, 0.09);
+    --rim-soft: rgba(255, 255, 255, 0.04);
 
-    --ink: #eef1f6;
-    --muted: #939ba8;
-    --dim: #5d6472;
-    --cream: #e8e2d5;
-    --cream-ink: #15171b;
+    --ink: #f0f3f8;
+    --muted: #98a0ae;
+    --dim: #5c6370;
+    --cream: #ebe5d8;
+    --cream-ink: #14161a;
 
-    --amber: #ff8c24;
-    --amber-hot: #ff6a1a;
-    --amber-glow: rgba(255, 140, 36, 0.35);
-    --cyan: #4fc3ff;
-    --cyan-glow: rgba(79, 195, 255, 0.35);
-    --mint: #38e094;
-    --mint-dim: rgba(56, 224, 148, 0.14);
+    --amber: #ff9429;
+    --amber-deep: #d95b12;
+    --amber-glow: rgba(255, 148, 41, 0.42);
+    --cyan: #52c7ff;
+    --cyan-glow: rgba(82, 199, 255, 0.38);
+    --mint: #38e599;
 
-    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-tech: "Chakra Petch", "Segoe UI", sans-serif;
+    --font-mono: "Share Tech Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
 
   * { box-sizing: border-box; }
@@ -39,379 +42,434 @@
     min-height: 100%;
     background-color: var(--bg);
     color: var(--ink);
-    font-family: var(--sans);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Текстура матового корпуса консоли */
+  /* Текстура матового графитового металла */
   body {
     background-image:
-      radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(180deg, #15181e 0%, #0e1014 100%);
-    background-size: 20px 20px, 100% 100%;
+      radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      radial-gradient(ellipse 120% 80% at 25% 0%, #1c2029 0%, #0d0f13 75%);
+    background-size: 18px 18px, 100% 100%;
   }
 
-  .console-shell {
-    max-width: 1440px;
+  .console-wrap {
+    max-width: 1460px;
     margin: 0 auto;
-    padding: 18px 20px 28px;
+    padding: 18px 22px 28px;
     display: flex;
     flex-direction: column;
     gap: 18px;
   }
 
-  /* Общий стиль аппаратного блока с фаской */
-  .hw-box {
+  /* Аппаратный корпус с 3D-фаской */
+  .hw-panel {
     position: relative;
-    background: linear-gradient(180deg, var(--chassis) 0%, var(--chassis-dark) 100%);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    background: linear-gradient(180deg, var(--chassis-top) 0%, var(--chassis) 18%, var(--chassis-bot) 100%);
+    border: 1px solid var(--border-dark);
+    border-radius: 9px;
     box-shadow:
-      inset 0 1px 0 var(--bevel-light),
-      0 10px 24px rgba(0, 0, 0, 0.45);
+      inset 0 1px 0 var(--rim-light),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.7),
+      0 12px 28px rgba(0, 0, 0, 0.55);
   }
 
-  /* Декоративные винты по углам */
+  /* Крепёжные винты с крестовым шлицем */
   .screw {
     position: absolute;
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #3c424f, #181b20 75%);
-    border: 1px solid #090a0d;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle at 35% 30%, #4b5262 0%, #232730 55%, #111318 100%);
+    border: 1px solid #07080a;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 1px 1px rgba(255,255,255,0.2);
     pointer-events: none;
-    z-index: 4;
+    z-index: 6;
   }
   .screw::before, .screw::after {
     content: "";
     position: absolute;
-    background: #0d0f12;
     top: 50%; left: 50%;
+    background: #0b0d10;
   }
-  .screw::before { width: 6px; height: 1px; transform: translate(-50%, -50%) rotate(25deg); }
-  .screw::after  { width: 1px; height: 6px; transform: translate(-50%, -50%) rotate(25deg); }
-  .screw.tl { top: 8px; left: 8px; }
-  .screw.tr { top: 8px; right: 8px; }
-  .screw.bl { bottom: 8px; left: 8px; }
-  .screw.br { bottom: 8px; right: 8px; }
+  .screw::before { width: 6px; height: 1.5px; transform: translate(-50%, -50%) rotate(32deg); }
+  .screw::after  { width: 1.5px; height: 6px; transform: translate(-50%, -50%) rotate(32deg); }
+  .screw.tl { top: 9px; left: 9px; }
+  .screw.tr { top: 9px; right: 9px; }
+  .screw.bl { bottom: 9px; left: 9px; }
+  .screw.br { bottom: 9px; right: 9px; }
 
   /* ================= ВЕРХНЯЯ ПАНЕЛЬ КОНСОЛИ ================= */
   .top-deck {
     display: grid;
-    grid-template-columns: 310px 1fr 270px;
+    grid-template-columns: 320px 1fr 275px;
     gap: 16px;
     align-items: stretch;
   }
 
-  /* Левый шильдик бренда */
-  .brand-unit {
-    padding: 18px 22px;
+  /* Левый блок: D-Pad + VERSTELL // SYSTEM-01 */
+  .brand-module {
+    padding: 18px 24px;
     display: flex;
     align-items: center;
     gap: 16px;
   }
-  .dpad-emblem {
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
-    background: var(--slot);
-    border-radius: 8px;
-    border: 1px solid #090a0d;
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.8), 0 1px 0 var(--bevel-light);
+  .dpad-well {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 9px;
+    background: var(--recess);
+    border: 1px solid #060709;
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.9), 0 1px 0 var(--rim-light);
     display: grid;
     place-items: center;
   }
-  .brand-text h2 {
+  .brand-info h2 {
     margin: 0;
-    font-family: var(--mono);
-    font-size: 16.5px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
+    font-family: var(--font-tech);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     color: var(--ink);
   }
-  .brand-text p {
-    margin: 4px 0 0;
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 0.16em;
+  .brand-info p {
+    margin: 3px 0 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
     color: var(--muted);
-    text-transform: uppercase;
   }
 
-  /* Центральный отсек картриджей */
+  /* Центральный блок: 3 физических слота картриджей */
   .cartridge-bay {
-    padding: 10px 14px 12px;
+    padding: 10px 16px 12px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 14px;
   }
-  .slot-col {
+  .slot-unit {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
-  .slot-label {
+  .slot-caption {
     text-align: center;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
     color: var(--muted);
-    text-transform: uppercase;
   }
-  .slot-label.engaged { color: var(--amber); font-weight: 700; }
-
-  .cartridge-well {
-    flex: 1;
-    background: var(--slot);
-    border: 1px solid #08090b;
-    border-radius: 6px;
-    padding: 5px;
-    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 0 var(--bevel-light);
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Активный вставленный картридж */
-  .cartridge-card {
-    flex: 1;
-    background: linear-gradient(180deg, #252a34 0%, #181b22 100%);
-    border: 1px solid var(--amber);
-    border-radius: 4px;
-    padding: 6px 8px;
-    box-shadow: 0 0 16px rgba(255, 140, 36, 0.22), inset 0 1px 0 rgba(255,255,255,0.15);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 5px;
-  }
-  .cart-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .cart-head .tag-act {
+  .slot-caption.active {
     color: var(--amber);
+    text-shadow: 0 0 10px rgba(255, 148, 41, 0.4);
   }
-  .cart-art {
-    height: 30px;
+
+  .slot-socket {
+    flex: 1;
+    min-height: 76px;
+    background: #090b0e;
+    border: 1px solid #050608;
+    border-radius: 7px;
+    padding: 5px;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.95), 0 1px 0 var(--rim-light);
+    display: flex;
+    flex-direction: column;
+  }
+  .slot-socket.glowing {
+    border-color: rgba(255, 148, 41, 0.65);
+    box-shadow:
+      inset 0 0 16px rgba(255, 148, 41, 0.25),
+      0 0 22px rgba(255, 148, 41, 0.22);
+  }
+
+  /* Слот 1: Вставленный картридж VER-01 */
+  .cart-engaged {
+    flex: 1;
+    background: linear-gradient(180deg, #2b303c 0%, #1b1f27 50%, #14171d 100%);
+    border: 1px solid #ff9d3b;
+    border-radius: 5px;
+    padding: 5px 7px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 2px 8px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .cart-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 2px 5px;
+    border-radius: 2px;
+  }
+  .cart-top-bar .st { color: var(--amber); }
+
+  .cart-sticker {
+    height: 34px;
     border-radius: 3px;
     overflow: hidden;
-    border: 1px solid rgba(0,0,0,0.6);
-    background: #0d1726;
+    border: 1px solid #090b0e;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.6);
   }
-  .cart-art svg { display: block; width: 100%; height: 100%; }
-  .cart-foot {
+  .cart-sticker svg { width: 100%; height: 100%; display: block; }
+
+  .cart-bottom-led {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    font-family: var(--mono);
-    font-size: 9px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
     letter-spacing: 0.14em;
     color: var(--amber);
     padding-top: 2px;
-    border-top: 1px solid rgba(255, 140, 36, 0.25);
   }
-  .cart-foot::before {
+  .cart-bottom-led::before {
     content: "";
-    width: 10px;
-    height: 3px;
+    width: 11px;
+    height: 3.5px;
     border-radius: 2px;
     background: var(--amber);
-    box-shadow: 0 0 6px var(--amber);
+    box-shadow: 0 0 8px var(--amber);
   }
 
-  /* Картридж в разработке / пустой слот */
-  .cartridge-dev {
+  /* Слот 2: Пластиковый картридж в разработке */
+  .cart-dev-shell {
     flex: 1;
-    background: #161920;
-    border: 1px solid #2a2f3a;
-    border-radius: 4px;
-    padding: 7px 8px;
+    background: linear-gradient(180deg, #232731 0%, #171a21 100%);
+    border: 1px solid #323846;
+    border-radius: 5px;
+    padding: 6px 8px 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    opacity: 0.72;
+    position: relative;
   }
-  .cartridge-dev .dev-top {
+  .cart-dev-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: 10px;
     color: var(--muted);
   }
-  .dev-badge {
+  .ready-pill {
     font-size: 8.5px;
     padding: 1px 5px;
-    border: 1px solid rgba(255, 140, 36, 0.45);
+    border: 1px solid rgba(255, 148, 41, 0.5);
     color: var(--amber);
+    background: rgba(255, 148, 41, 0.08);
     border-radius: 2px;
   }
-  .cart-pins {
+  .cart-mold-ribs {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 26px;
+    margin-top: 4px;
+    border-top: 1px solid #2b303c;
+    padding-top: 4px;
+  }
+  .rib-side {
+    width: 18%;
+    height: 100%;
+    background: repeating-linear-gradient(0deg, #13161c 0px, #13161c 2px, #262b36 2px, #262b36 4px);
+    border-radius: 2px 2px 0 0;
+  }
+  .gold-pins {
+    width: 56%;
     height: 16px;
-    border-radius: 2px;
     background: repeating-linear-gradient(
       90deg,
-      #252a34 0px, #252a34 6px,
-      #0c0e12 6px, #0c0e12 9px
+      #635335 0px, #635335 4px,
+      #101216 4px, #101216 7px
     );
-    border-top: 2px solid #2e3440;
+    border-top: 2px solid #2f3542;
+    border-radius: 2px 2px 0 0;
   }
 
-  .cartridge-empty {
+  /* Слот 3: Закрытая шторка */
+  .slot-shutter {
     flex: 1;
+    border-radius: 4px;
+    background: repeating-linear-gradient(
+      180deg,
+      #1a1d24 0px, #1a1d24 6px,
+      #101217 6px, #101217 8px
+    );
+    border: 1px solid #252a34;
     display: grid;
     place-items: center;
-    font-family: var(--mono);
-    font-size: 10px;
+    position: relative;
+  }
+  .slot-shutter span {
+    background: #14171d;
+    border: 1px solid #2a303c;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
     letter-spacing: 0.08em;
     color: var(--dim);
-    border: 1px dashed #252932;
-    border-radius: 4px;
   }
 
-  /* Правый модуль LED-часов */
-  .clock-unit {
+  /* Правый блок: 7-сегментные LED-часы */
+  .clock-module {
     padding: 12px 16px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 8px;
   }
-  .led-display {
-    background: #090a0d;
-    border: 1px solid #050608;
-    border-radius: 5px;
+  .led-bezel {
+    background: #08090c;
+    border: 1px solid #040506;
+    border-radius: 6px;
     padding: 8px 12px;
-    text-align: center;
-    box-shadow: inset 0 2px 8px rgba(0,0,0,0.9), 0 1px 0 var(--bevel-light);
-    font-family: var(--mono);
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: var(--amber);
-    text-shadow: 0 0 12px rgba(255, 140, 36, 0.55);
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.95), 0 1px 0 var(--rim-light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
-  .feed-status {
+  .led-bezel svg {
+    width: 100%;
+    max-width: 215px;
+    height: 36px;
+    display: block;
+  }
+  .console-status {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    font-family: var(--mono);
+    gap: 6px;
+    font-family: var(--font-mono);
     font-size: 10px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     color: var(--muted);
   }
-  .feed-status i {
+  .console-status .dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: var(--mint);
     box-shadow: 0 0 8px var(--mint);
-    animation: blink 1.8s infinite;
+    animation: pulseLed 2s infinite;
   }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  @keyframes pulseLed { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-  /* ================= ОСНОВНАЯ РАБОЧАЯ ЗОНА ================= */
-  .main-grid {
+  /* ================= ОСНОВНАЯ ДВУХКОЛОНОЧНАЯ СЕТКА ================= */
+  .main-deck {
     display: grid;
     grid-template-columns: 1.18fr 1fr;
-    gap: 20px;
+    gap: 22px;
     align-items: start;
   }
 
-  /* ЛЕВАЯ КОЛОНКА: CRT МОНИТОР + ПУЛЬТ */
-  .left-console {
+  /* ЛЕВАЯ КОЛОНКА: CRT-МОНИТОР + НИЖНИЙ ПУЛЬТ */
+  .left-stack {
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
 
-  .crt-cabinet {
-    padding: 16px 20px 20px;
+  /* Корпус кинескопа */
+  .crt-housing {
+    padding: 15px 22px 22px;
   }
-  .crt-topbar {
+  .crt-header-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 12px;
     padding: 0 6px;
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: 10.5px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--muted);
   }
-  .crt-modes {
+  .bg-toggles {
     display: flex;
-    align-items: center;
     gap: 4px;
   }
-  .mode-btn {
+  .bg-toggle {
     appearance: none;
-    background: var(--slot);
-    border: 1px solid #2b303b;
+    background: #101217;
+    border: 1px solid #2b303c;
     color: var(--muted);
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: 10px;
-    padding: 3px 7px;
+    padding: 2px 7px;
     border-radius: 3px;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .mode-btn:hover { color: var(--ink); border-color: #454d5e; }
-  .mode-btn.active {
+  .bg-toggle:hover { color: var(--ink); border-color: #495266; }
+  .bg-toggle.active {
     color: var(--amber);
     border-color: var(--amber);
-    background: rgba(255, 140, 36, 0.12);
+    background: rgba(255, 148, 41, 0.14);
   }
 
-  /* Глубокая рамка кинескопа */
-  .crt-bezel {
-    background: #0c0e12;
+  /* Глубокая скошенная 3D-рамка CRT-телевизора */
+  .crt-outer-molding {
+    background: linear-gradient(180deg, #111318 0%, #1d2129 100%);
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid #07080a;
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.85),
+      0 1px 0 var(--rim-light);
+  }
+  .crt-inner-bezel {
+    background: linear-gradient(160deg, #272c36 0%, #14171d 45%, #0c0e12 100%);
     padding: 12px;
     border-radius: 14px;
-    border: 1px solid #060709;
+    border: 1px solid #08090c;
     box-shadow:
-      inset 0 4px 14px rgba(0, 0, 0, 0.9),
-      0 1px 0 var(--bevel-light);
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -3px 10px rgba(0, 0, 0, 0.9);
   }
-  .crt-screen {
+  .crt-glass {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.75);
+    border: 2px solid #07080a;
+    box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85);
     transition: background 0.2s ease;
   }
 
-  /* Режимы фона под оверлеем */
-  .crt-screen.bg-alpha {
-    background-color: #131720;
+  /* Варианты подложки внутри экрана */
+  .crt-glass.bg-alpha {
+    background-color: #151922;
     background-image:
-      linear-gradient(45deg, #1b212d 25%, transparent 25%),
-      linear-gradient(-45deg, #1b212d 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #1b212d 75%),
-      linear-gradient(-45deg, transparent 75%, #1b212d 75%);
-    background-size: 26px 26px;
-    background-position: 0 0, 0 13px, 13px -13px, -13px 0;
+      linear-gradient(45deg, #1e2430 25%, transparent 25%),
+      linear-gradient(-45deg, #1e2430 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1e2430 75%),
+      linear-gradient(-45deg, transparent 75%, #1e2430 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
   }
-  .crt-screen.bg-dark {
-    background: radial-gradient(circle at 50% 35%, #1b263b 0%, #07090e 85%);
+  .crt-glass.bg-dark {
+    background: radial-gradient(circle at 50% 40%, #1c283d 0%, #07090e 85%);
   }
-  .crt-screen.bg-light {
-    background: linear-gradient(135deg, #d7e0ec 0%, #9fb1c6 100%);
+  .crt-glass.bg-light {
+    background: linear-gradient(135deg, #dbe4f0 0%, #9fb2c9 100%);
   }
 
-  .crt-screen iframe {
+  .crt-glass iframe {
     position: relative;
     z-index: 2;
     width: 100%;
@@ -420,721 +478,850 @@
     display: block;
   }
 
-  /* Видоискатель и сканлайны поверх экрана */
-  .crt-hud {
+  /* SVG-видоискатель с линейками и уголками (как на концепте) */
+  .viewfinder-svg {
     position: absolute;
-    inset: 14px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 3;
     pointer-events: none;
-    border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .crt-hud::before {
-    content: "+";
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--mono);
-    font-size: 16px;
-    color: rgba(255, 255, 255, 0.28);
-  }
-  .crt-scanlines {
+
+  /* Сканлайны и блик кинескопа */
+  .crt-overlay-fx {
     position: absolute;
     inset: 0;
     z-index: 4;
     pointer-events: none;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.18) 50%);
-    background-size: 100% 4px;
+    background:
+      radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.06) 0%, transparent 55%),
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
+    background-size: 100% 100%, 100% 4px;
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
   }
-  .crt-open-btn {
+
+  .demo-popout {
     position: absolute;
-    right: 12px;
-    top: 12px;
+    right: 16px;
+    top: 14px;
     z-index: 5;
-    padding: 5px 10px;
+    padding: 4px 9px;
     border-radius: 4px;
-    background: rgba(13, 15, 18, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(11, 13, 16, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     color: var(--ink);
     text-decoration: none;
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: 10.5px;
     letter-spacing: 0.05em;
     backdrop-filter: blur(4px);
     transition: border-color 0.15s, color 0.15s;
   }
-  .crt-open-btn:hover {
+  .demo-popout:hover {
     border-color: var(--amber);
     color: var(--amber);
   }
 
-  /* НИЖНИЙ ПУЛЬТ С КНОПКАМИ И СИМУЛЯТОРОМ ЧАТА */
-  .deck-unit {
-    padding: 14px 20px 18px;
+  /* НИЖНИЙ ПУЛЬТ С 3D-КЛАВИШАМИ И МИНИ-ЧАТОМ */
+  .control-deck {
+    padding: 14px 22px 18px;
   }
-  .deck-header {
+  .deck-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
     padding: 0 4px;
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: 10.5px;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     color: var(--muted);
   }
-  .speaker-grille {
-    width: 64px;
-    height: 12px;
-    background-image: radial-gradient(#090a0d 1.5px, transparent 1.5px);
+  .speaker-vents {
+    width: 72px;
+    height: 14px;
+    background-image: radial-gradient(#08090c 1.6px, transparent 1.6px);
     background-size: 6px 6px;
-    opacity: 0.85;
   }
 
-  .deck-body {
+  .deck-grid {
     display: grid;
-    grid-template-columns: 1.35fr 0.85fr;
+    grid-template-columns: 1.38fr 0.85fr;
     gap: 16px;
     align-items: stretch;
   }
 
-  .keys-row {
+  .buttons-cluster {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
   }
-  .key-col {
+  .btn-unit {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
-  .key-cmd-label {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 700;
+  .btn-cmd {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
     color: var(--ink);
   }
 
-  /* Тактильные подсвеченные клавиши */
-  .arcade-key {
-    position: relative;
+  /* Глубокая шахта вокруг каждой кнопки */
+  .key-socket {
     width: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: 8px;
-    border: 1px solid #0a0c0e;
+    padding: 5px;
+    border-radius: 11px;
+    background: #0a0c0f;
+    border: 1px solid #050608;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95), 0 1px 0 var(--rim-light);
+    display: flex;
+  }
+  .key-socket.glow-warm {
+    box-shadow:
+      inset 0 0 12px rgba(255, 140, 36, 0.35),
+      0 0 18px rgba(255, 140, 36, 0.25),
+      0 1px 0 var(--rim-light);
+  }
+  .key-socket.glow-cool {
+    box-shadow:
+      inset 0 0 12px rgba(82, 199, 255, 0.35),
+      0 0 18px rgba(82, 199, 255, 0.22),
+      0 1px 0 var(--rim-light);
+  }
+  .key-socket.glow-frost {
+    box-shadow:
+      inset 0 0 12px rgba(220, 240, 255, 0.35),
+      0 0 16px rgba(200, 230, 255, 0.18),
+      0 1px 0 var(--rim-light);
+  }
+
+  /* Выпуклая 3D-клавиша с подсветкой изнутри */
+  .hw-key {
+    position: relative;
+    flex: 1;
+    border-radius: 7px;
+    border: 1px solid rgba(0, 0, 0, 0.75);
     cursor: pointer;
     display: grid;
     place-items: center;
     overflow: hidden;
-    transition: transform 0.08s ease, filter 0.15s ease;
+    transition: transform 0.07s ease, filter 0.15s ease;
   }
-  .arcade-key:active {
-    transform: translateY(2px);
-  }
-  .arcade-key.warm {
-    background: radial-gradient(circle at 50% 45%, #ffb85c 0%, #ff771c 62%, #b54108 100%);
+  .hw-key:hover { filter: brightness(1.07); }
+  .hw-key:active { transform: translateY(2px) scale(0.98); }
+
+  .hw-key.warm {
+    background: radial-gradient(circle at 50% 45%, #ffcf7d 0%, #ff8b26 55%, #b84409 100%);
     box-shadow:
-      0 4px 14px rgba(255, 120, 28, 0.35),
-      inset 0 2px 3px rgba(255, 240, 200, 0.65),
-      inset 0 -3px 6px rgba(90, 25, 0, 0.7);
-    color: #1c0c02;
+      inset 0 2px 3px rgba(255, 248, 220, 0.8),
+      inset 0 -4px 7px rgba(95, 25, 0, 0.75),
+      0 2px 6px rgba(0, 0, 0, 0.6);
   }
-  .arcade-key.cool {
-    background: radial-gradient(circle at 50% 45%, #8ce0ff 0%, #3aa8f2 62%, #175c96 100%);
+  .hw-key.cool {
+    background: radial-gradient(circle at 50% 45%, #b8ecff 0%, #46b2f5 58%, #185d96 100%);
     box-shadow:
-      0 4px 14px rgba(58, 168, 242, 0.32),
-      inset 0 2px 3px rgba(220, 248, 255, 0.65),
-      inset 0 -3px 6px rgba(8, 36, 68, 0.7);
-    color: #061829;
+      inset 0 2px 3px rgba(235, 252, 255, 0.85),
+      inset 0 -4px 7px rgba(8, 36, 68, 0.75),
+      0 2px 6px rgba(0, 0, 0, 0.6);
   }
-  .arcade-key.frost {
-    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #cde6fa 65%, #7ba3c7 100%);
+  .hw-key.frost {
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #d9ecfc 62%, #7ea5c7 100%);
     box-shadow:
-      0 4px 14px rgba(180, 220, 255, 0.25),
-      inset 0 2px 3px rgba(255, 255, 255, 0.9),
-      inset 0 -3px 6px rgba(45, 70, 95, 0.55);
-    color: #0e1c2b;
+      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+      inset 0 -4px 7px rgba(42, 68, 92, 0.6),
+      0 2px 6px rgba(0, 0, 0, 0.6);
   }
-  .arcade-key svg {
-    width: 34px;
-    height: 34px;
+
+  .hw-key svg {
+    width: 38px;
+    height: 38px;
     position: relative;
     z-index: 2;
+    filter: drop-shadow(0 1px 0 rgba(255,255,255,0.35));
   }
-  .key-cd-bar {
+  .cd-stripe {
     position: absolute;
     bottom: 0; left: 0;
     height: 4px;
     width: 0%;
-    background: #0a0c0e;
-    opacity: 0.65;
+    background: #090b0e;
+    opacity: 0.75;
     z-index: 3;
   }
-  .key-cd-text {
-    font-family: var(--mono);
+  .btn-cd {
+    font-family: var(--font-mono);
     font-size: 10px;
     color: var(--muted);
   }
 
-  /* Мини-экран симулятора чата Twitch */
-  .chat-screen {
-    background: #0c1210;
-    border: 2px solid #090b0d;
-    border-radius: 6px;
-    padding: 9px 11px;
-    box-shadow: inset 0 2px 10px rgba(0,0,0,0.9), 0 1px 0 var(--bevel-light);
+  /* Мини-экран Twitch Chat Simulator */
+  .chat-lcd {
+    background: linear-gradient(180deg, #0b110f 0%, #0f1714 100%);
+    border: 2px solid #07080a;
+    border-radius: 7px;
+    padding: 10px 12px;
+    box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.95), 0 1px 0 var(--rim-light);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: 11px;
   }
-  .chat-title {
-    color: #6b8f80;
-    font-size: 9.5px;
-    letter-spacing: 0.1em;
-    border-bottom: 1px solid #182620;
-    padding-bottom: 5px;
+  .chat-lcd-head {
+    color: #779488;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding-bottom: 6px;
     margin-bottom: 6px;
+    border-bottom: 1px solid #1a2822;
   }
-  .chat-feed {
+  .chat-lcd-log {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    max-height: 76px;
+    gap: 5px;
+    max-height: 82px;
     overflow-y: auto;
   }
-  .chat-line { line-height: 1.35; color: #c8ded4; }
-  .chat-line .nick { color: var(--cyan); font-weight: 700; }
-  .chat-line .sys  { color: var(--amber); }
+  .chat-msg { line-height: 1.35; color: #d0e3da; }
+  .chat-msg .u { color: #5ec8ff; }
+  .chat-msg .s { color: var(--amber); }
 
-  /* ================= ПРАВАЯ КОЛОНКА: МАНУАЛ И ПОДКЛЮЧЕНИЕ ================= */
-  .manual-col {
+  /* ================= ПРАВАЯ КОЛОНКА: ТЕХНИЧЕСКИЙ МАНУАЛ ================= */
+  .manual-pane {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
     padding-top: 4px;
   }
 
-  .cartridge-tag {
+  /* Скошенный кремовый шильдик картриджа */
+  .cartridge-plate {
     display: inline-block;
     align-self: flex-start;
     background: var(--cream);
     color: var(--cream-ink);
-    font-family: var(--mono);
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    padding: 5px 12px;
-    border-radius: 3px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    font-family: var(--font-tech);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 6px 14px;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
   }
 
-  .manual-title {
-    margin: 10px 0 0;
-    font-size: clamp(28px, 3vw, 38px);
+  .main-heading {
+    margin: 12px 0 0;
+    font-size: clamp(28px, 3vw, 39px);
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.12;
     letter-spacing: -0.02em;
     color: var(--ink);
   }
 
-  .manual-lead {
+  .lead-copy {
     margin: 12px 0 16px;
-    color: #b4bcc8;
     font-size: 14.5px;
     line-height: 1.55;
+    color: #b7bfcc;
   }
 
-  .spec-pills {
+  .tags-row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
-  .spec-pill {
-    font-family: var(--mono);
+  .tech-tag {
+    font-family: var(--font-mono);
     font-size: 11.5px;
-    color: #c6cdd8;
-    background: var(--chassis);
-    border: 1px solid #2b303b;
+    color: #cfd6e2;
+    background: #181b22;
+    border: 1px solid #2c313d;
     padding: 5px 10px;
     border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
   }
 
-  /* Блоки 01 и 02 */
-  .sec-head {
+  /* Заголовки секций 01 и 02 */
+  .block-title {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding-bottom: 10px;
-    border-bottom: 1px solid #282d37;
     margin-bottom: 14px;
-    font-family: var(--mono);
-    font-size: 13px;
+    border-bottom: 1px solid #292e3a;
+    font-family: var(--font-tech);
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
+    color: var(--ink);
   }
-  .sec-head .num { color: var(--amber); }
+  .block-title .idx { color: var(--amber); }
 
-  /* Форма подключения канала */
-  .field-lbl {
+  /* Форма Patchbay */
+  .input-caption {
     display: block;
     font-size: 12.5px;
     color: var(--muted);
     margin-bottom: 7px;
   }
-  .chan-field {
+  .twitch-input {
     width: 100%;
-    padding: 13px 14px;
+    padding: 13px 15px;
     border-radius: 6px;
-    border: 1px solid #2f3542;
-    background: var(--slot);
+    border: 1px solid #303644;
+    background: var(--recess);
     color: var(--ink);
-    font-family: var(--mono);
-    font-size: 14px;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.8), 0 1px 0 var(--rim-soft);
   }
-  .chan-field::placeholder { color: var(--dim); }
-  .chan-field:focus {
+  .twitch-input::placeholder { color: var(--dim); }
+  .twitch-input:focus {
     outline: none;
     border-color: var(--amber);
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 140, 36, 0.22);
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 148, 41, 0.25);
   }
 
-  .copy-row {
+  .url-action-row {
     margin-top: 10px;
     display: flex;
     gap: 10px;
     align-items: stretch;
   }
-  .url-box {
+  .url-display {
     flex: 1;
     padding: 12px 14px;
     border-radius: 6px;
-    border: 1px solid #262b35;
-    background: var(--slot);
-    font-family: var(--mono);
-    font-size: 13px;
-    color: #d7e2f2;
+    border: 1px solid #282d38;
+    background: var(--recess);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: #e2eaf7;
     overflow-wrap: anywhere;
     display: flex;
     align-items: center;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
   }
-  .url-box.empty { color: var(--dim); }
+  .url-display.empty { color: var(--dim); }
 
-  .copy-btn {
+  .btn-copy {
     appearance: none;
-    border: none;
+    border: 1px solid #090b0e;
     border-radius: 6px;
     padding: 0 18px;
-    background: linear-gradient(180deg, #ff9d3b 0%, #f06d18 100%);
-    color: #140a02;
-    font-family: var(--sans);
+    background: linear-gradient(180deg, #ffaa44 0%, #f07218 100%);
+    color: #160a02;
+    font-family: var(--font-sans);
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(240, 109, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    box-shadow:
+      0 4px 16px rgba(240, 114, 24, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
     transition: filter 0.15s, transform 0.08s;
   }
-  .copy-btn:hover:not(:disabled) { filter: brightness(1.08); }
-  .copy-btn:active:not(:disabled) { transform: translateY(1px); }
-  .copy-btn:disabled {
-    background: #232730;
+  .btn-copy:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn-copy:active:not(:disabled) { transform: translateY(1px); }
+  .btn-copy:disabled {
+    background: #222630;
     color: var(--dim);
     box-shadow: none;
     cursor: not-allowed;
   }
-  .copy-btn.copied {
-    background: linear-gradient(180deg, #52f0a8 0%, #26c47d 100%);
-    color: #041c11;
-    box-shadow: 0 4px 14px rgba(56, 224, 148, 0.35);
+  .btn-copy.copied {
+    background: linear-gradient(180deg, #58f2ab 0%, #28c77f 100%);
+    color: #041d12;
+    box-shadow: 0 4px 16px rgba(56, 229, 153, 0.35);
   }
 
-  .steps-inline {
+  .quick-steps {
     margin: 14px 0 0;
     padding: 0;
     list-style: none;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
+    flex-direction: column;
+    gap: 5px;
     font-size: 13px;
-    color: #c2c9d4;
+    color: #c5ccd8;
   }
-  .steps-inline li b {
+  .quick-steps li b {
     color: var(--amber);
-    font-family: var(--mono);
-    margin-right: 4px;
+    font-family: var(--font-mono);
+    margin-right: 6px;
   }
 
-  .obs-note {
+  .res-callout {
     margin-top: 12px;
     padding: 10px 12px;
     border-radius: 5px;
-    background: rgba(255, 140, 36, 0.08);
+    background: rgba(255, 148, 41, 0.08);
     border-left: 3px solid var(--amber);
     font-size: 12.5px;
     line-height: 1.5;
     color: #cfd6e2;
   }
-  .obs-note code {
-    font-family: var(--mono);
-    background: rgba(0, 0, 0, 0.4);
+  .res-callout code {
+    font-family: var(--font-mono);
+    background: rgba(0, 0, 0, 0.45);
     padding: 1px 5px;
     border-radius: 3px;
     color: var(--ink);
   }
 
-  /* Таблица команд и кулдаунов */
-  .manual-table-wrap {
-    border: 1px solid #262b35;
+  /* Таблица команд */
+  .cmd-card {
+    border: 1px solid #282d38;
     border-radius: 6px;
     overflow: hidden;
-    background: var(--chassis-dark);
+    background: #14171d;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
   }
-  table.manual-table {
+  table.cmd-grid {
     width: 100%;
     border-collapse: collapse;
     font-size: 13.5px;
   }
-  table.manual-table td {
-    padding: 11px 14px;
-    border-bottom: 1px solid #222630;
+  table.cmd-grid td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #222631;
     vertical-align: middle;
   }
-  table.manual-table tr:last-child td { border-bottom: none; }
-  table.manual-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
-  .t-cmd code {
-    font-family: var(--mono);
-    font-weight: 700;
+  table.cmd-grid tr:last-child td { border-bottom: none; }
+  table.cmd-grid tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  .col-cmd code {
+    font-family: var(--font-mono);
+    font-size: 14px;
     color: var(--ink);
   }
-  .t-cmd span {
-    color: var(--dim);
-    font-family: var(--mono);
-    font-size: 12px;
-    margin-left: 4px;
+  .col-cmd span {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-left: 5px;
   }
-  .t-desc { color: #c7ced9; }
-  .t-cd {
+  .col-desc { color: #cbd2de; }
+  .col-cd {
     text-align: right;
-    font-family: var(--mono);
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
     color: var(--muted);
     white-space: nowrap;
   }
 
-  .cd-legend {
+  .footnote {
     margin: 10px 0 0;
     font-size: 12px;
     color: var(--dim);
-    line-height: 1.5;
+    line-height: 1.45;
   }
 
-  /* Подвал консоли */
-  .console-footer {
-    margin-top: 4px;
+  .bottom-stamp {
+    margin-top: auto;
     padding-top: 12px;
-    border-top: 1px solid #222630;
+    border-top: 1px solid #222631;
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.07em;
     color: var(--dim);
   }
 
-  @media (max-width: 1120px) {
+  @media (max-width: 1140px) {
     .top-deck { grid-template-columns: 1fr; }
-    .main-grid { grid-template-columns: 1fr; }
+    .main-deck { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .cartridge-bay { grid-template-columns: 1fr; }
-    .deck-body { grid-template-columns: 1fr; }
-    .copy-row { flex-direction: column; }
-    .copy-btn { padding: 13px; }
-    .t-cd { white-space: normal; }
+    .deck-grid { grid-template-columns: 1fr; }
+    .url-action-row { flex-direction: column; }
+    .btn-copy { justify-content: center; padding: 13px; }
+    .col-cd { white-space: normal; }
   }
 </style>
 </head>
 <body>
 
-<div class="console-shell">
+<div class="console-wrap">
 
-  <!-- ВЕРХНИЙ БЛОК КОНСОЛИ: БРЕНД + СЛОТЫ КАРТРИДЖЕЙ + ЧАСЫ -->
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ КОНСОЛИ -->
   <header class="top-deck">
-    <div class="hw-box brand-unit">
+    <!-- Шильдик бренда -->
+    <div class="hw-panel brand-module">
       <span class="screw tl"></span><span class="screw tr"></span>
       <span class="screw bl"></span><span class="screw br"></span>
-      <div class="dpad-emblem" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="#cfd5df">
-          <path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7V2z"/>
-          <circle cx="12" cy="12" r="2.2" fill="#13161b"/>
+      <div class="dpad-well" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24">
+          <defs>
+            <linearGradient id="dpadGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f2ede2"/>
+              <stop offset="100%" stop-color="#b8b2a6"/>
+            </linearGradient>
+          </defs>
+          <path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7V2z" fill="url(#dpadGrad)"/>
+          <polygon points="12,4 10.5,6.5 13.5,6.5" fill="#232730"/>
+          <polygon points="12,20 10.5,17.5 13.5,17.5" fill="#232730"/>
+          <polygon points="4,12 6.5,10.5 6.5,13.5" fill="#232730"/>
+          <polygon points="20,12 17.5,10.5 17.5,13.5" fill="#232730"/>
+          <circle cx="12" cy="12" r="2.2" fill="#181b22"/>
         </svg>
       </div>
-      <div class="brand-text">
+      <div class="brand-info">
         <h2>VERSTELL // SYSTEM-01</h2>
         <p>STREAM OVERLAYS ENGINE</p>
       </div>
     </div>
 
-    <div class="hw-box cartridge-bay" aria-label="Слоты оверлеев">
-      <!-- Слот 1: Активный -->
-      <div class="slot-col">
-        <div class="slot-label engaged">CARTRIDGE 1 [ENGAGED]</div>
-        <div class="cartridge-well">
-          <div class="cartridge-card">
-            <div class="cart-head">
+    <!-- Отсек картриджей -->
+    <div class="hw-panel cartridge-bay" aria-label="Слоты картриджей">
+      <!-- Слот 1 -->
+      <div class="slot-unit">
+        <div class="slot-caption active">CARTRIDGE 1 [ENGAGED &amp; GLOWING]</div>
+        <div class="slot-socket glowing">
+          <div class="cart-engaged">
+            <div class="cart-top-bar">
               <span>VER-01 // SNOW</span>
-              <span class="tag-act">[ACTIVE]</span>
+              <span class="st">[ACTIVE]</span>
             </div>
-            <div class="cart-art" aria-hidden="true">
-              <svg viewBox="0 0 200 32" preserveAspectRatio="none">
-                <rect width="200" height="32" fill="#0e1b2e"/>
-                <circle cx="28" cy="8" r="1.2" fill="#fff" opacity=".7"/>
-                <circle cx="74" cy="6" r="1.4" fill="#fff" opacity=".8"/>
-                <circle cx="132" cy="9" r="1.1" fill="#fff" opacity=".6"/>
-                <circle cx="176" cy="7" r="1.3" fill="#fff" opacity=".8"/>
-                <!-- Ёлки -->
-                <polygon points="18,24 24,10 30,24" fill="#2d6e5e"/>
-                <polygon points="32,24 37,13 42,24" fill="#22574a"/>
+            <div class="cart-sticker" aria-hidden="true">
+              <svg viewBox="0 0 220 36" preserveAspectRatio="none">
+                <rect width="220" height="36" fill="#0d1a2d"/>
+                <!-- Снежинки -->
+                <g fill="#ffffff" opacity="0.85">
+                  <rect x="16" y="6" width="2" height="2"/><rect x="44" y="10" width="2" height="2"/>
+                  <rect x="78" y="5" width="2" height="2"/><rect x="112" y="8" width="2" height="2"/>
+                  <rect x="154" y="6" width="2" height="2"/><rect x="196" y="9" width="2" height="2"/>
+                </g>
+                <!-- Ёлки слева -->
+                <polygon points="12,27 19,11 26,27" fill="#2b6e5c"/>
+                <polygon points="24,27 30,14 36,27" fill="#1f5446"/>
                 <!-- Сугробы -->
-                <path d="M0,25 Q45,20 95,24 T200,23 L200,32 L0,32 Z" fill="#dcebff"/>
-                <!-- Мини-снегоуборщик -->
-                <rect x="118" y="15" width="18" height="9" rx="2" fill="#ff8c24"/>
-                <rect x="128" y="11" width="8" height="5" rx="1" fill="#4fc3ff"/>
-                <circle cx="122" cy="25" r="3" fill="#181c24"/>
-                <circle cx="133" cy="25" r="3" fill="#181c24"/>
-                <!-- Мини-снеговик -->
-                <circle cx="164" cy="22" r="3.5" fill="#ffffff"/>
-                <circle cx="164" cy="17" r="2.5" fill="#ffffff"/>
+                <path d="M0,27 Q55,22 110,26 T220,25 L220,36 L0,36 Z" fill="#dcebff"/>
+                <!-- Пиксельный снегоуборщик -->
+                <rect x="122" y="16" width="20" height="10" rx="1" fill="#ff8c24"/>
+                <rect x="134" y="11" width="9" height="6" rx="1" fill="#52c7ff"/>
+                <polygon points="143,19 149,17 149,26 143,26" fill="#ffb84d"/>
+                <circle cx="126" cy="27" r="3.5" fill="#181c24"/>
+                <circle cx="138" cy="27" r="3.5" fill="#181c24"/>
+                <!-- Снеговик -->
+                <circle cx="176" cy="24" r="4" fill="#ffffff"/>
+                <circle cx="176" cy="18" r="2.8" fill="#ffffff"/>
+                <rect x="173" y="14" width="6" height="1.5" fill="#181c24"/>
               </svg>
             </div>
-            <div class="cart-foot">ENGAGED</div>
+            <div class="cart-bottom-led">ENGAGED</div>
           </div>
         </div>
       </div>
 
-      <!-- Слот 2: В разработке -->
-      <div class="slot-col">
-        <div class="slot-label">[SLOT 02]</div>
-        <div class="cartridge-well">
-          <div class="cartridge-dev">
-            <div class="dev-top">
+      <!-- Слот 2 -->
+      <div class="slot-unit">
+        <div class="slot-caption">[SLOT 02]</div>
+        <div class="slot-socket">
+          <div class="cart-dev-shell">
+            <div class="cart-dev-header">
               <span>VER-02 // IN DEV</span>
-              <span class="dev-badge">SOON</span>
+              <span class="ready-pill">READY SOON</span>
             </div>
-            <div class="cart-pins"></div>
+            <div class="cart-mold-ribs">
+              <div class="rib-side"></div>
+              <div class="gold-pins"></div>
+              <div class="rib-side"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Слот 3: Резерв -->
-      <div class="slot-col">
-        <div class="slot-label">[SLOT 03]</div>
-        <div class="cartridge-well">
-          <div class="cartridge-empty">VER-03 // RESERVED</div>
+      <!-- Слот 3 -->
+      <div class="slot-unit">
+        <div class="slot-caption">[SLOT 03]</div>
+        <div class="slot-socket">
+          <div class="slot-shutter">
+            <span>VER-03 // SLOT RESERVED</span>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="hw-box clock-unit">
-      <div class="led-display" id="led-clock">22:18:46</div>
-      <div class="feed-status"><i></i><span>CONSOLE ONLINE // TWITCH FEED</span></div>
+    <!-- 7-сегментные LED-часы -->
+    <div class="hw-panel clock-module">
+      <div class="led-bezel">
+        <svg id="seven-seg-clock" viewBox="0 0 236 42" aria-label="Системные часы"></svg>
+      </div>
+      <div class="console-status"><span class="dot"></span><span>[• CONSOLE ONLINE // TWITCH FEED]</span></div>
     </div>
   </header>
 
-  <!-- ОСНОВНАЯ ДВУХКОЛОНОЧНАЯ ПАНЕЛЬ -->
-  <main class="main-grid">
+  <!-- ОСНОВНАЯ ПАНЕЛЬ КОНСОЛИ -->
+  <main class="main-deck">
 
     <!-- ЛЕВАЯ КОЛОНКА: CRT-МОНИТОР И ПУЛЬТ -->
-    <section class="left-console">
-      <div class="hw-box crt-cabinet">
+    <section class="left-stack">
+      <div class="hw-panel crt-housing">
         <span class="screw tl"></span><span class="screw tr"></span>
         <span class="screw bl"></span><span class="screw br"></span>
 
-        <div class="crt-topbar">
+        <div class="crt-header-bar">
           <span>ARCADE TEST MONITOR // CRT-16:9</span>
-          <div class="crt-modes" role="group" aria-label="Фон экрана">
-            <button class="mode-btn active" type="button" data-bg="bg-alpha">[ALPHA GRID]</button>
-            <button class="mode-btn" type="button" data-bg="bg-dark">[DARK]</button>
-            <button class="mode-btn" type="button" data-bg="bg-light">[LIGHT]</button>
+          <div class="bg-toggles" role="group" aria-label="Переключение фона">
+            <button class="bg-toggle active" type="button" data-bg="bg-alpha">[ALPHA GRID]</button>
+            <button class="bg-toggle" type="button" data-bg="bg-dark">[DARK SCREEN]</button>
+            <button class="bg-toggle" type="button" data-bg="bg-light">[LIGHT SCREEN]</button>
           </div>
           <span>1920×1080 • TRANSPARENT</span>
         </div>
 
-        <div class="crt-bezel">
-          <div class="crt-screen bg-alpha" id="crt-screen">
-            <div class="crt-hud"></div>
-            <div class="crt-scanlines"></div>
-            <a class="crt-open-btn" href="./snow/?bg=1&demo=1" target="_blank" rel="noopener">Открыть демо ↗</a>
-            <iframe src="./snow/?demo=1" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
+        <div class="crt-outer-molding">
+          <div class="crt-inner-bezel">
+            <div class="crt-glass bg-alpha" id="crt-glass">
+              <!-- Видоискатель с линейками и уголками -->
+              <svg class="viewfinder-svg" viewBox="0 0 800 450" preserveAspectRatio="none" aria-hidden="true">
+                <!-- Внешняя рамка безопасной зоны -->
+                <g stroke="rgba(255,255,255,0.22)" stroke-width="1.5" fill="none">
+                  <polyline points="26,56 26,22 64,22"/>
+                  <polyline points="736,22 774,22 774,56"/>
+                  <polyline points="26,394 26,428 64,428"/>
+                  <polyline points="736,428 774,428 774,394"/>
+                  <line x1="26" y1="80" x2="26" y2="370" stroke-opacity="0.45"/>
+                  <line x1="774" y1="80" x2="774" y2="370" stroke-opacity="0.45"/>
+                  <line x1="90" y1="22" x2="710" y2="22" stroke-opacity="0.35"/>
+                  <line x1="90" y1="428" x2="710" y2="428" stroke-opacity="0.35"/>
+                </g>
+                <!-- Боковые шкалы калибровки -->
+                <g stroke="rgba(255,255,255,0.28)" stroke-width="1.2">
+                  <line x1="68" y1="115" x2="68" y2="335"/>
+                  <line x1="60" y1="115" x2="76" y2="115"/>
+                  <line x1="63" y1="170" x2="73" y2="170"/>
+                  <line x1="56" y1="225" x2="80" y2="225"/>
+                  <line x1="63" y1="280" x2="73" y2="280"/>
+                  <line x1="60" y1="335" x2="76" y2="335"/>
+
+                  <line x1="732" y1="115" x2="732" y2="335"/>
+                  <line x1="724" y1="115" x2="740" y2="115"/>
+                  <line x1="727" y1="170" x2="737" y2="170"/>
+                  <line x1="720" y1="225" x2="744" y2="225"/>
+                  <line x1="727" y1="280" x2="737" y2="280"/>
+                  <line x1="724" y1="335" x2="740" y2="335"/>
+                </g>
+                <!-- Центральный прицел -->
+                <g stroke="rgba(255,255,255,0.34)" stroke-width="1.5" fill="none">
+                  <polyline points="354,195 354,180 370,180"/>
+                  <polyline points="430,180 446,180 446,195"/>
+                  <polyline points="354,255 354,270 370,270"/>
+                  <polyline points="430,270 446,270 446,255"/>
+                  <line x1="392" y1="225" x2="408" y2="225"/>
+                  <line x1="400" y1="217" x2="400" y2="233"/>
+                </g>
+              </svg>
+
+              <div class="crt-overlay-fx"></div>
+              <a class="demo-popout" href="./snow/?bg=1&demo=1" target="_blank" rel="noopener">Открыть демо ↗</a>
+              <iframe src="./snow/?demo=1" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- НИЖНИЙ ТЕСТ-ПУЛЬТ С КЛАВИШАМИ И ЧАТОМ -->
-      <div class="hw-box deck-unit">
+      <!-- НИЖНИЙ ПУЛЬТ С 3D-КЛАВИШАМИ И ЧАТОМ -->
+      <div class="hw-panel control-deck">
         <span class="screw tl"></span><span class="screw bl"></span><span class="screw br"></span>
 
-        <div class="deck-header">
+        <div class="deck-top">
           <span>CONSOLE INTERACTION // TEST BUTTONS</span>
-          <div class="speaker-grille" aria-hidden="true"></div>
+          <div class="speaker-vents" aria-hidden="true"></div>
         </div>
 
-        <div class="deck-body">
-          <div class="keys-row">
+        <div class="deck-grid">
+          <div class="buttons-cluster">
             <!-- Кнопка 1: !снег -->
-            <div class="key-col">
-              <span class="key-cmd-label">!снег</span>
-              <button class="arcade-key warm" type="button" data-cmd="!снег" data-cd="3000" data-msg="Человечек с метлой вышел чистить снег">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M19 3L9 13"/>
-                  <path d="M5 15l4 4-3 3-4-4 3-3z"/>
-                  <path d="M3 19l-1 3m4-1l-1 2m3-4l-1 2"/>
-                </svg>
-                <span class="key-cd-bar"></span>
-              </button>
-              <span class="key-cd-text">90s CD</span>
+            <div class="btn-unit">
+              <span class="btn-cmd">!снег</span>
+              <div class="key-socket glow-warm">
+                <button class="hw-key warm" type="button" data-cmd="!снег" data-cd="3000" data-msg="Человечек с метлой вышел чистить снег">
+                  <!-- Пиксельная метла -->
+                  <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                    <path d="M17 3h2v2h-2zM15 5h2v2h-2zM13 7h2v2h-2zM11 9h2v2h-2z" fill="#3a1c08"/>
+                    <path d="M8 11h5v2H8z" fill="#1a0d04"/>
+                    <path d="M6 13h7v2H6zM4 15h8v3H4zM3 18h8v3H3z" fill="#4a250b"/>
+                    <path d="M5 16h1v4H5zM8 16h1v4H8z" fill="#ffcf7d"/>
+                  </svg>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd">90s CD</span>
             </div>
 
             <!-- Кнопка 2: !почистить -->
-            <div class="key-col">
-              <span class="key-cmd-label">!почистить</span>
-              <button class="arcade-key warm" type="button" data-cmd="!почистить" data-cd="4500" data-msg="Снегоуборочная машина выехала на экран">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="8" width="11" height="7" rx="1"/>
-                  <path d="M14 10h4l2 3v2h-6"/>
-                  <path d="M21 11v6l-2 1"/>
-                  <circle cx="6.5" cy="17.5" r="2"/>
-                  <circle cx="15.5" cy="17.5" r="2"/>
-                </svg>
-                <span class="key-cd-bar"></span>
-              </button>
-              <span class="key-cd-text">45s CD</span>
+            <div class="btn-unit">
+              <span class="btn-cmd">!почистить</span>
+              <div class="key-socket glow-warm">
+                <button class="hw-key warm" type="button" data-cmd="!почистить" data-cd="4500" data-msg="Snowplow deployed">
+                  <!-- Пиксельный снегоуборщик -->
+                  <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                    <rect x="4" y="9" width="10" height="6" fill="#231206"/>
+                    <rect x="11" y="6" width="5" height="4" fill="#231206"/>
+                    <rect x="12" y="7" width="3" height="2" fill="#ffe6a3"/>
+                    <path d="M17 10h2v7h-3v-2h1z" fill="#231206"/>
+                    <rect x="5" y="15" width="3" height="3" fill="#140902"/>
+                    <rect x="11" y="15" width="3" height="3" fill="#140902"/>
+                  </svg>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd">45s CD</span>
             </div>
 
             <!-- Кнопка 3: !снегопад -->
-            <div class="key-col">
-              <span class="key-cmd-label">!снегопад</span>
-              <button class="arcade-key cool" type="button" data-cmd="!снегопад" data-cd="5000" data-msg="Запущен густой снегопад на 30 секунд">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17.5 15H7a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 9a3.5 3.5 0 0 1-1 6z"/>
-                  <path d="M8 18v.01M12 19v.01M16 18v.01M10 21v.01M14 21v.01"/>
-                </svg>
-                <span class="key-cd-bar"></span>
-              </button>
-              <span class="key-cd-text">60s CD</span>
+            <div class="btn-unit">
+              <span class="btn-cmd">!снегопад</span>
+              <div class="key-socket glow-cool">
+                <button class="hw-key cool" type="button" data-cmd="!снегопад" data-cd="5000" data-msg="Густой снегопад запущен на 30 сек">
+                  <!-- Пиксельная снежная туча -->
+                  <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                    <path d="M8 6h7v2h3v2h2v4H4v-4h2V8h2z" fill="#0b253d"/>
+                    <path d="M9 7h5v2h3v3H6V9h3z" fill="#d9f4ff"/>
+                    <rect x="7" y="16" width="2" height="2" fill="#0b253d"/>
+                    <rect x="11" y="18" width="2" height="2" fill="#0b253d"/>
+                    <rect x="15" y="16" width="2" height="2" fill="#0b253d"/>
+                    <rect x="9" y="20" width="2" height="2" fill="#0b253d"/>
+                  </svg>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd">60s CD</span>
             </div>
 
             <!-- Кнопка 4: !снеговик -->
-            <div class="key-col">
-              <span class="key-cmd-label">!снеговик</span>
-              <button class="arcade-key frost" type="button" data-cmd="!снеговик" data-cd="3500" data-msg="Зритель лепит снеговика из сугроба">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="16.5" r="4.5"/>
-                  <circle cx="12" cy="9" r="3"/>
-                  <path d="M9 5.5h6M10 5.5V3.5h4v2"/>
-                  <path d="M5 13l3.5 1.5M19 13l-3.5 1.5"/>
-                </svg>
-                <span class="key-cd-bar"></span>
-              </button>
-              <span class="key-cd-text">20s CD</span>
+            <div class="btn-unit">
+              <span class="btn-cmd">!снеговик</span>
+              <div class="key-socket glow-frost">
+                <button class="hw-key frost" type="button" data-cmd="!снеговик" data-cd="3500" data-msg="Зритель лепит снеговика из сугроба">
+                  <!-- Пиксельный снеговик -->
+                  <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                    <rect x="9" y="3" width="6" height="2" fill="#142230"/>
+                    <rect x="7" y="5" width="10" height="1" fill="#142230"/>
+                    <rect x="8" y="6" width="8" height="5" fill="#142230"/>
+                    <rect x="9" y="7" width="6" height="3" fill="#ffffff"/>
+                    <rect x="10" y="8" width="1" height="1" fill="#142230"/>
+                    <rect x="13" y="8" width="1" height="1" fill="#142230"/>
+                    <rect x="9" y="11" width="6" height="1" fill="#ff6a1a"/>
+                    <rect x="7" y="12" width="10" height="8" fill="#142230"/>
+                    <rect x="8" y="13" width="8" height="6" fill="#ffffff"/>
+                    <rect x="11" y="14" width="2" height="1" fill="#142230"/>
+                    <rect x="11" y="17" width="2" height="1" fill="#142230"/>
+                  </svg>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd">20s CD</span>
             </div>
           </div>
 
-          <!-- Симулятор Twitch чата -->
-          <div class="chat-screen">
-            <div class="chat-title">TWITCH CHAT SIMULATOR</div>
-            <div class="chat-feed" id="chat-feed">
-              <div class="chat-line"><span class="nick">user_01:</span> !снег</div>
-              <div class="chat-line"><span class="nick">user_02:</span> !снеговик</div>
-              <div class="chat-line"><span class="sys">[SYSTEM]: Snowplow ready</span></div>
+          <!-- Экран симулятора Twitch-чата -->
+          <div class="chat-lcd">
+            <div class="chat-lcd-head">TWITCH CHAT SIMULATOR</div>
+            <div class="chat-lcd-log" id="chat-log">
+              <div class="chat-msg"><span class="u">user_01:</span> !снег</div>
+              <div class="chat-msg"><span class="u">user_02:</span> !снеговик</div>
+              <div class="chat-msg"><span class="s">[SYSTEM]:</span> Snowplow ready</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ПРАВАЯ КОЛОНКА: МАНУАЛ КАРТРИДЖА И ПОДКЛЮЧЕНИЕ -->
-    <section class="manual-col">
+    <!-- ПРАВАЯ КОЛОНКА: ТЕХНИЧЕСКИЙ МАНУАЛ -->
+    <section class="manual-pane">
       <div>
-        <span class="cartridge-tag">CARTRIDGE 01 // VER-01 // SNOW OVERLAY</span>
-        <h1 class="manual-title">Интерактивный снег для Twitch-стрима</h1>
-        <p class="manual-lead">Живые оверлеи: зрители управляют погодой и персонажами прямо из чата Twitch. Чистят сугробы метлой, вызывают снегоуборщик и лепят снеговиков.</p>
-        <div class="spec-pills">
-          <span class="spec-pill">[OBS Browser Source]</span>
-          <span class="spec-pill">[Twitch Chat]</span>
-          <span class="spec-pill">[Прозрачный фон]</span>
-          <span class="spec-pill">[Любое разрешение]</span>
+        <span class="cartridge-plate">CARTRIDGE 01 // VER-01 // SNOW OVERLAY</span>
+        <h1 class="main-heading">Интерактивный снег для Twitch-стрима</h1>
+        <p class="lead-copy">Живые оверлеи: зрители управляют погодой и персонажами прямо из чата Twitch. Чистят сугробы метлой, вызывают снегоуборщик и лепят снеговиков.</p>
+        <div class="tags-row">
+          <span class="tech-tag">[OBS Browser Source]</span>
+          <span class="tech-tag">[Twitch Chat]</span>
+          <span class="tech-tag">[Прозрачный фон]</span>
+          <span class="tech-tag">[Любое разрешение]</span>
         </div>
       </div>
 
-      <!-- СЕКЦИЯ 01: ПОДКЛЮЧЕНИЕ КАНАЛА -->
+      <!-- 01 // ПОДКЛЮЧЕНИЕ КАНАЛА -->
       <div>
-        <div class="sec-head">
-          <span class="num">01 //</span>
+        <div class="block-title">
+          <span class="idx">01 //</span>
           <span>ПОДКЛЮЧЕНИЕ КАНАЛА (PATCHBAY)</span>
         </div>
 
-        <label class="field-lbl" for="chan">Ник на Twitch</label>
-        <input id="chan" class="chan-field" type="text" placeholder="например, GUACAMOLEMOLLY" autocomplete="off" spellcheck="false">
+        <label class="input-caption" for="chan">Ник на Twitch</label>
+        <input id="chan" class="twitch-input" type="text" placeholder="например, GUACAMOLEMOLLY" autocomplete="off" spellcheck="false">
 
-        <div class="copy-row">
-          <div class="url-box empty" id="linkout">Впиши ник на Twitch — здесь появится готовая ссылка</div>
-          <button class="copy-btn" id="copylink" type="button" disabled>Скопировать ссылку</button>
+        <div class="url-action-row">
+          <div class="url-display empty" id="linkout">Впиши ник на Twitch — здесь появится готовая ссылка</div>
+          <button class="btn-copy" id="copylink" type="button" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="copy-label">Скопировать ссылку</span>
+          </button>
         </div>
 
-        <ol class="steps-inline">
-          <li><b>1.</b>Впиши ник Twitch</li>
+        <ol class="quick-steps">
+          <li><b>1.</b>Впиши ник на Twitch</li>
           <li><b>2.</b>Скопируй сгенерированную ссылку</li>
           <li><b>3.</b>Добавь в OBS как источник «Браузер»</li>
         </ol>
 
-        <div class="obs-note">
+        <div class="res-callout">
           В свойствах источника в OBS укажи разрешение под свой экран (<code>1920×1080</code>, <code>2560×1440</code> или своё) — оверлей подстроится сам. Фон уже прозрачный, хромакей не нужен.
         </div>
       </div>
 
-      <!-- СЕКЦИЯ 02: ТАБЛИЦА КОМАНД И КУЛДАУНЫ -->
+      <!-- 02 // ТАБЛИЦА КОМАНД И КУЛДАУНЫ -->
       <div>
-        <div class="sec-head">
-          <span class="num">02 //</span>
+        <div class="block-title">
+          <span class="idx">02 //</span>
           <span>ТАБЛИЦА КОМАНД И КУЛДАУНЫ (TECHNICAL MANUAL)</span>
         </div>
 
-        <div class="manual-table-wrap">
-          <table class="manual-table">
+        <div class="cmd-card">
+          <table class="cmd-grid">
             <tbody>
               <tr>
-                <td class="t-cmd"><code>!снег</code><span>(!snow)</span></td>
-                <td class="t-desc">Выбегает человечек с метлой и чистит снег</td>
-                <td class="t-cd">90с зритель / 1.5с общий</td>
+                <td class="col-cmd"><code>!снег</code><span>(!snow)</span></td>
+                <td class="col-desc">Выбегает человечек с метлой и чистит снег</td>
+                <td class="col-cd">90с зритель / 1.5с общий</td>
               </tr>
               <tr>
-                <td class="t-cmd"><code>!почистить</code><span>(!plow)</span></td>
-                <td class="t-desc">Приезжает снегоуборочная машина и убирает весь снег разом</td>
-                <td class="t-cd">45с канал</td>
+                <td class="col-cmd"><code>!почистить</code><span>(!plow)</span></td>
+                <td class="col-desc">Приезжает снегоуборочная машина и убирает весь снег разом</td>
+                <td class="col-cd">45с канал</td>
               </tr>
               <tr>
-                <td class="t-cmd"><code>!снегопад</code><span>(!blizzard)</span></td>
-                <td class="t-desc">Густой снегопад на 30 секунд</td>
-                <td class="t-cd">60с канал</td>
+                <td class="col-cmd"><code>!снегопад</code><span>(!blizzard)</span></td>
+                <td class="col-desc">Густой снегопад на 30 секунд</td>
+                <td class="col-cd">60с канал</td>
               </tr>
               <tr>
-                <td class="t-cmd"><code>!снеговик</code><span>(!snowman)</span></td>
-                <td class="t-desc">Человечек выбегает и лепит снеговика из лежащего снега</td>
-                <td class="t-cd">20с канал / 90с зритель</td>
+                <td class="col-cmd"><code>!снеговик</code><span>(!snowman)</span></td>
+                <td class="col-desc">Человечек выбегает и лепит снеговика из лежащего снега</td>
+                <td class="col-cd">20с канал / 90с зритель</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="cd-legend">«На зрителя» — персональный таймер для конкретного зрителя. «На канал» — общий для всего чата. «Общий» — минимальная пауза между любыми командами.</p>
+        <p class="footnote">«На зрителя» — персональный лимит для конкретного зрителя. «На канал» — общий для всего чата. «Общий» — пауза между любыми командами.</p>
       </div>
 
-      <footer class="console-footer">
+      <footer class="bottom-stamp">
         <span>ПРИМЕР: HTTPS://VERSTELL.GITHUB.IO/SNOW</span>
         <span>VERSTELL OVERLAY ENGINE // MODEL VER-01 // MADE FOR OBS &amp; TWITCH</span>
       </footer>
@@ -1147,64 +1334,109 @@
 (() => {
   "use strict";
 
-  // 1. Живые LED-часы в шапке консоли
-  const clockEl = document.getElementById('led-clock');
-  const updateClock = () => {
-    const now = new Date();
-    clockEl.textContent = now.toTimeString().slice(0, 8);
+  // 1. Рендер настоящих 7-сегментных LED-цифр с фоновыми неактивными сегментами
+  const clockSvg = document.getElementById('seven-seg-clock');
+  const SEG_MAP = {
+    '0': [1,1,1,1,1,1,0],
+    '1': [0,1,1,0,0,0,0],
+    '2': [1,1,0,1,1,0,1],
+    '3': [1,1,1,1,0,0,1],
+    '4': [0,1,1,0,0,1,1],
+    '5': [1,0,1,1,0,1,1],
+    '6': [1,0,1,1,1,1,1],
+    '7': [1,1,1,0,0,0,0],
+    '8': [1,1,1,1,1,1,1],
+    '9': [1,1,1,1,0,1,1]
   };
-  updateClock();
-  setInterval(updateClock, 1000);
+  const SEG_POLYS = [
+    "4,2 22,2 19,6 7,6",        // top
+    "23,3 26,6 24,19 20,17 21,7", // top-right
+    "24,22 22,36 19,39 18,34 20,24", // bot-right
+    "4,40 20,40 17,36 7,36",    // bottom
+    "2,22 6,24 5,34 2,38 0,35", // bot-left
+    "4,4 7,7 6,17 2,19 2,7",    // top-left
+    "4,20 7,18 19,18 22,20 19,22 7,22" // middle
+  ];
 
-  // 2. Переключение подложки CRT-монитора (Alpha Grid / Dark / Light)
-  const screenEl = document.getElementById('crt-screen');
-  document.querySelectorAll('.mode-btn').forEach(btn => {
+  const renderLedTime = () => {
+    const str = new Date().toTimeString().slice(0, 8);
+    const offsets = [4, 36, 78, 110, 152, 184];
+    const chars = [str[0], str[1], str[3], str[4], str[6], str[7]];
+    let html = `<defs><filter id="ledGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+
+    chars.forEach((ch, idx) => {
+      const active = SEG_MAP[ch] || [0,0,0,0,0,0,0];
+      html += `<g transform="translate(${offsets[idx]}, 0)">`;
+      SEG_POLYS.forEach((pts, sIdx) => {
+        if (active[sIdx]) {
+          html += `<polygon points="${pts}" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
+        } else {
+          html += `<polygon points="${pts}" fill="#22170d"/>`;
+        }
+      });
+      html += `</g>`;
+    });
+
+    // Двоеточия
+    [69, 143].forEach(cx => {
+      html += `<circle cx="${cx}" cy="14" r="2.3" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
+      html += `<circle cx="${cx}" cy="28" r="2.3" fill="#ff9d2e" filter="url(#ledGlow)"/>`;
+    });
+
+    clockSvg.innerHTML = html;
+  };
+  renderLedTime();
+  setInterval(renderLedTime, 1000);
+
+  // 2. Переключение подложки CRT-монитора
+  const crtGlass = document.getElementById('crt-glass');
+  document.querySelectorAll('.bg-toggle').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.bg-toggle').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      screenEl.className = 'crt-screen ' + btn.dataset.bg;
+      crtGlass.className = 'crt-glass ' + btn.dataset.bg;
     });
   });
 
-  // 3. Интерактивные клавиши и симулятор чата Twitch
-  const chatFeed = document.getElementById('chat-feed');
-  document.querySelectorAll('.arcade-key').forEach(key => {
-    let cooling = false;
-    key.addEventListener('click', () => {
-      if (cooling) return;
-      cooling = true;
+  // 3. Интерактивные клавиши пульта и симулятор чата
+  const chatLog = document.getElementById('chat-log');
+  document.querySelectorAll('.hw-key').forEach(btn => {
+    let locked = false;
+    btn.addEventListener('click', () => {
+      if (locked) return;
+      locked = true;
+      const cmd = btn.dataset.cmd;
+      const msg = btn.dataset.msg;
+      const cd = Number(btn.dataset.cd) || 3000;
+      const stripe = btn.querySelector('.cd-stripe');
 
-      const cmd = key.dataset.cmd;
-      const msg = key.dataset.msg;
-      const cd = Number(key.dataset.cd) || 3000;
-      const bar = key.querySelector('.key-cd-bar');
+      const r1 = document.createElement('div');
+      r1.className = 'chat-msg';
+      r1.innerHTML = `<span class="u">viewer:</span> ${cmd}`;
+      chatLog.appendChild(r1);
 
-      const userRow = document.createElement('div');
-      userRow.className = 'chat-line';
-      userRow.innerHTML = `<span class="nick">viewer:</span> ${cmd}`;
-      chatFeed.appendChild(userRow);
+      const r2 = document.createElement('div');
+      r2.className = 'chat-msg';
+      r2.innerHTML = `<span class="s">[SYSTEM]:</span> ${msg}`;
+      chatLog.appendChild(r2);
+      chatLog.scrollTop = chatLog.scrollHeight;
 
-      const sysRow = document.createElement('div');
-      sysRow.className = 'chat-line';
-      sysRow.innerHTML = `<span class="sys">[SYSTEM]:</span> ${msg}`;
-      chatFeed.appendChild(sysRow);
-      chatFeed.scrollTop = chatFeed.scrollHeight;
-
-      bar.style.transition = 'none';
-      bar.style.width = '100%';
+      stripe.style.transition = 'none';
+      stripe.style.width = '100%';
       requestAnimationFrame(() => {
-        bar.style.transition = `width ${cd}ms linear`;
-        bar.style.width = '0%';
+        stripe.style.transition = `width ${cd}ms linear`;
+        stripe.style.width = '0%';
       });
 
-      setTimeout(() => { cooling = false; }, cd);
+      setTimeout(() => { locked = false; }, cd);
     });
   });
 
-  // 4. Генератор ссылки на оверлей с параметром ?channel=
+  // 4. Генератор ссылки на оверлей
   const chan = document.getElementById('chan');
   const out = document.getElementById('linkout');
   const cp = document.getElementById('copylink');
+  const cpLabel = document.getElementById('copy-label');
   const base = new URL('snow/', location.href).href;
 
   const build = () => {
@@ -1234,11 +1466,11 @@
       try { document.execCommand('copy'); } catch (_) {}
       t.remove();
     }
-    const old = cp.textContent;
-    cp.textContent = 'Скопировано';
+    const old = cpLabel.textContent;
+    cpLabel.textContent = 'Скопировано';
     cp.classList.add('copied');
     setTimeout(() => {
-      cp.textContent = old;
+      cpLabel.textContent = old;
       cp.classList.remove('copied');
     }, 1400);
   });
