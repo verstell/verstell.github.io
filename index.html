@@ -1369,6 +1369,11 @@
                 <td class="col-desc">Человечек выбегает и лепит снеговика из лежащего снега</td>
                 <td class="col-cd">20с канал / 90с зритель</td>
               </tr>
+              <tr>
+                <td class="col-cmd"><code>!снегоход</code><span>(!snowmobile)</span></td>
+                <td class="col-desc">Зритель мчит на снегоходе: прыгает с бугров и сбивает людей, но разбивается, врезавшись в снегоуборщик</td>
+                <td class="col-cd">25с канал / 90с зритель</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1510,6 +1515,12 @@
       const msg = btn.dataset.msg;
       const cd = Number(btn.dataset.cd) || 3000;
       const stripe = btn.querySelector('.cd-stripe');
+
+      // Реально вызываем команду в оверлее-демо (iframe), а не только в чат-симуляторе
+      const demoFrame = document.querySelector('.crt-glass iframe');
+      if (demoFrame && demoFrame.contentWindow) {
+        demoFrame.contentWindow.postMessage({ type: 'chat-cmd', command: cmd, user: 'viewer' }, '*');
+      }
 
       const r1 = document.createElement('div');
       r1.className = 'chat-msg';
