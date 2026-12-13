@@ -2122,20 +2122,13 @@ function resolveCollisions() {
     }
   }
 
-  // люди толкают и сбивают друг друга
+  // люди чистят снег, свободно проходя друг сквозь друга.
+  // Сбить с ног соседа может только уже разлетающийся (сбитый) человек.
   for (let i = 0; i < cleaners.length; i++) {
     const a = cleaners[i];
     for (let j = i + 1; j < cleaners.length; j++) {
       const b = cleaners[j];
-      const minD = 26 * S;
-      const dx = b.x - a.x;
-      const ad = Math.abs(dx);
-      if (ad >= minD) continue;
-      const sgn = dx >= 0 ? 1 : -1;
-      const push = (minD - ad) * 0.5;
-      if (!a.knocked) a.x = clamp(a.x - sgn * push * 0.5, -80 * S, W + 80 * S);
-      if (!b.knocked) b.x = clamp(b.x + sgn * push * 0.5, -80 * S, W + 80 * S);
-      // разлетающийся человек сбивает соседа
+      if (Math.abs(b.x - a.x) >= 26 * S) continue;
       if (a.knocked && Math.abs(a.vx) > 100 * S) knockCleaner(b, Math.sign(a.vx), 0.6);
       if (b.knocked && Math.abs(b.vx) > 100 * S) knockCleaner(a, Math.sign(b.vx), 0.6);
     }
