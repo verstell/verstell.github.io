@@ -706,57 +706,42 @@
 
   /* Панель Telegram-канала SLON INSIDE */
   .tg-deck {
-    padding: 14px 22px 18px;
+    padding: 14px 22px 16px;
   }
-  .tg-card {
+  .tg-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .tg-unit {
+    width: 96px;
+    flex: 0 0 auto;
+  }
+  .tg-unit .key-socket { width: 96px; }
+  .tg-btn { text-decoration: none; }
+  .tg-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .tg-text {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    padding: 16px;
-    border-radius: 8px;
-    text-decoration: none;
-    background: linear-gradient(180deg, #0a0c10 0%, #050608 100%);
-    border: 1px solid var(--border-dark);
-    box-shadow:
-      inset 0 3px 8px rgba(0, 0, 0, 0.92),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
-      0 1px 0 var(--rim-light);
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  .tg-card:hover {
-    border-color: var(--cyan);
-    box-shadow:
-      inset 0 3px 8px rgba(0, 0, 0, 0.92),
-      0 0 20px var(--cyan-glow);
+    gap: 6px;
   }
   .tg-caption {
     font-family: var(--font-tech);
     font-weight: 700;
-    font-size: 15px;
-    line-height: 1.25;
+    font-size: 16px;
+    line-height: 1.3;
     letter-spacing: 0.02em;
     color: var(--ink);
-    text-align: center;
   }
-  .tg-logo-frame {
-    display: block;
-    width: 100%;
-    max-width: 320px;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid #07080a;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
-  }
-  .tg-logo {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .tg-handle {
+  .tg-sub {
     font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--cyan);
   }
 
@@ -1334,13 +1319,21 @@
           <div class="speaker-vents" aria-hidden="true"></div>
         </div>
 
-        <a class="tg-card" href="https://t.me/sloninside" target="_blank" rel="noopener">
-          <span class="tg-caption">Новости про Аукционеров и пензенских уматовцев</span>
-          <span class="tg-logo-frame">
-            <img class="tg-logo" src="./slon-inside.jpg" alt="SLON INSIDE — Telegram-канал" width="512" height="512">
-          </span>
-          <span class="tg-handle">@sloninside ↗</span>
-        </a>
+        <div class="tg-row">
+          <div class="btn-unit tg-unit">
+            <div class="key-socket glow-cool">
+              <a class="hw-key cool tg-btn" href="https://t.me/sloninside" target="_blank" rel="noopener" title="SLON INSIDE — Telegram-канал">
+                <img class="tg-logo" src="./slon-inside.jpg" alt="SLON INSIDE" width="512" height="512">
+              </a>
+            </div>
+            <span class="btn-cd">@sloninside</span>
+          </div>
+
+          <div class="tg-text">
+            <span class="tg-caption">Новости про Аукционеров и пензенских уматовцев</span>
+            <span class="tg-sub">Открыть канал в Telegram ↗</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1557,7 +1550,7 @@
   // 4. Интерактивные клавиши пульта и симулятор чата
   const chatLog = document.getElementById('chat-log');
   const NICKNAMES = ['SYSLOV171', 'GUACAMOLEMOLLY', 'JaguarN1', 'SLONINSIDE', 'He_MEDIYKA', 'KUllTURA', 'RUSLENG13', 'cesktinaa', 'ivansosiskin', 'd1pro4', 'm1xerboy', 'Arturchik_', 'ivan_humov', 'leva2k', 'nastuhan99'];
-  document.querySelectorAll('.hw-key').forEach(btn => {
+  document.querySelectorAll('.hw-key:not(.tg-btn)').forEach(btn => {
     let locked = false;
     btn.addEventListener('click', () => {
       playKeySound();
@@ -1595,6 +1588,11 @@
 
       setTimeout(() => { locked = false; }, cd);
     });
+  });
+
+  // Кнопка Telegram-канала: тот же «щелчок» клавиши, затем переход по ссылке
+  document.querySelectorAll('.tg-btn').forEach(a => {
+    a.addEventListener('click', playKeySound);
   });
 
   // 4. Генератор ссылки на оверлей
