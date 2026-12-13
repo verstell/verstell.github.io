@@ -704,6 +704,62 @@
   .chat-msg .u { color: #5ec8ff; }
   .chat-msg .s { color: var(--amber); }
 
+  /* Панель Telegram-канала SLON INSIDE */
+  .tg-deck {
+    padding: 14px 22px 18px;
+  }
+  .tg-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    background: linear-gradient(180deg, #0a0c10 0%, #050608 100%);
+    border: 1px solid var(--border-dark);
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.92),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+      0 1px 0 var(--rim-light);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .tg-card:hover {
+    border-color: var(--cyan);
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.92),
+      0 0 20px var(--cyan-glow);
+  }
+  .tg-caption {
+    font-family: var(--font-tech);
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    text-align: center;
+  }
+  .tg-logo-frame {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #07080a;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  }
+  .tg-logo {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .tg-handle {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+  }
+
   /* ================= ПРАВАЯ КОЛОНКА: ТЕХНИЧЕСКИЙ МАНУАЛ ================= */
   .manual-pane {
     display: flex;
@@ -1267,6 +1323,24 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- НИЖНЯЯ ПАНЕЛЬ: TELEGRAM-КАНАЛ SLON INSIDE -->
+      <div class="hw-panel tg-deck">
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+
+        <div class="deck-top">
+          <span>TELEGRAM CHANNEL // SLON INSIDE</span>
+          <div class="speaker-vents" aria-hidden="true"></div>
+        </div>
+
+        <a class="tg-card" href="https://t.me/sloninside" target="_blank" rel="noopener">
+          <span class="tg-caption">Новости про Аукционеров и пензенских уматовцев</span>
+          <span class="tg-logo-frame">
+            <img class="tg-logo" src="./slon-inside.jpg" alt="SLON INSIDE — Telegram-канал" width="512" height="512">
+          </span>
+          <span class="tg-handle">@sloninside ↗</span>
+        </a>
       </div>
     </section>
 
