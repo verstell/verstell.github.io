@@ -109,7 +109,8 @@ const CONFIG = {
     snowmobileCommand: '!снегоход', // команда: зритель мчит на снегоходе, прыгает с бугров, сбивает людей
     snowmobileAltCommand: '!snowmobile',
     snowmobileCooldown: 25,  // общий кулдаун между снегоходами, сек
-    maxSnowmobiles: 2        // максимум снегоходов на экране
+    maxSnowmobiles: 2,       // максимум снегоходов на экране
+    snowmobileJump: 820      // предел скорости отрыва (в единицах S) — резкие уступы больше не «выстреливают» снегоход слишком высоко
   },
 
   // --- Прочее ---
@@ -1309,6 +1310,7 @@ function updateSnowmobile(p, dt, time) {
   }
 
   // ---- езда по рельефу с прыжками ----
+  const VMAX = CONFIG.twitch.snowmobileJump * S;   // предел вертикальной скорости отрыва
   const nx = p.x + p.dir * p.speed * dt;
   if (p.airborne) {
     p.vy += G * dt;
@@ -1330,12 +1332,14 @@ function updateSnowmobile(p, dt, time) {
     const gyNext = groundYAt(nx);
     const yBall = p.y + p.vy * dt + 0.5 * G * dt * dt;   // баллистическая траектория
     if (yBall >= gyNext) {                  // рельеф держит — едем по поверхности
-      p.vy = (gyNext - p.y) / Math.max(dt, 1e-4);
+      // вертикальная скорость следования рельефу, но ограниченная:
+      // резкий уступ/стенка в снегу больше не превращается в катапульту
+      p.vy = clamp((gyNext - p.y) / Math.max(dt, 1e-4), -VMAX, VMAX);
       p.y = gyNext;
       p.x = nx;
     } else {                                // склон ушёл из-под гусеницы — отрыв/прыжок
       p.airborne = true;
-      p.vy += G * dt;
+      p.vy = clamp(p.vy + G * dt, -VMAX, VMAX);
       p.y = yBall;
       p.x = nx;
     }
