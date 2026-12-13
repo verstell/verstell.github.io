@@ -1299,9 +1299,11 @@ function updateSnowmobile(p, dt, time) {
       } else { p.vy = 0; }
     }
     if (p.x < -220 * S || p.x > W + 220 * S) p.dead = true;
-    if (p.crashT > 3.0) {
-      p.alpha -= dt / 1.3;
-      if (p.alpha <= 0) { p.alpha = 0; p.dead = true; }
+    if (p.crashT >= 5.0) {                    // исчезает ровно через 5 с после аварии
+      p.alpha = 0;
+      p.dead = true;
+    } else if (p.crashT > 4.0) {              // ...а последнюю секунду тает
+      p.alpha = 1 - (p.crashT - 4.0);
     }
     return;
   }
