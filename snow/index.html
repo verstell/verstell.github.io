@@ -38,10 +38,14 @@
    - КОМАНДА !снеговик — человечек выбегает и лепит снеговика
      из лежащего снега (снеговик остаётся стоять, пока его не
      снесёт машина).
+   - КОМАНДА !снегоход — зритель мчит на снегоходе, подпрыгивает
+     на буграх и сбивает людей; врезавшись в снегоуборочную
+     машину — разбивается.
    Впиши название канала в CONFIG.twitch.channel ниже.
 
    Клавиши (для проверки): T — человечек, P — снегоуборочная
-   машина, B — снегопад, N — снеговик, C — убрать весь снег.
+   машина, B — снегопад, N — снеговик, G — снегоход, C — убрать
+   весь снег.
    ============================================================ */
 
 /* ------------------------- НАСТРОЙКИ ------------------------- */
@@ -100,7 +104,12 @@ const CONFIG = {
     snowmanAltCommand: '!snowman',
     snowmanCooldown: 20,     // общий кулдаун между снеговиками, сек
     maxBuilders:  3,         // максимум человечков-лепщиков на экране
-    maxSnowmen:   6          // максимум снеговиков на экране
+    maxSnowmen:   6,         // максимум снеговиков на экране
+
+    snowmobileCommand: '!снегоход', // команда: зритель мчит на снегоходе, прыгает с бугров, сбивает людей
+    snowmobileAltCommand: '!snowmobile',
+    snowmobileCooldown: 25,  // общий кулдаун между снегоходами, сек
+    maxSnowmobiles: 2        // максимум снегоходов на экране
   },
 
   // --- Прочее ---
@@ -131,6 +140,7 @@ const cleaners = [];       // человечки-чистильщики
 const plows = [];          // снегоуборочные машины
 const builders = [];       // человечки, лепящие снеговиков
 const snowmen = [];        // готовые/строящиеся снеговики
+const snowmobiles = [];    // снегоходы
 
 /* ------------------------ СПРАЙТЫ СНЕГА ------------------------ */
 function makeSoft(size, r, g, b) {
@@ -1217,6 +1227,423 @@ function drawPlow(p, time) {
   }
 }
 
+/* -------------------------- СНЕГОХОД ------------------------- */
+// Зритель мчит на снегоходе по сугробам: следует рельефу, подпрыгивает
+// на буграх, сбивает людей. Врезавшись в снегоуборочную машину — разбивается:
+// водителя выбрасывает кувырком, сам снегоход кувыркается и тает в снегу.
+const SNOWMOBILE_COLORS = ['#d94f3a', '#3f7fbf', '#e0a92e', '#4f9d69', '#8e6bbf', '#2fb6b6'];
+let snowmobileId = 0;
+
+function spawnSnowmobile(name, color) {
+  if (snowmobiles.length >= Math.max(1, CONFIG.twitch.maxSnowmobiles)) return null;
+  const fromLeft = Math.random() < 0.5;
+  const p = {
+    id: ++snowmobileId,
+    name: name || '',
+    nameColor: color || '#cfe8ff',
+    body: SNOWMOBILE_COLORS[(Math.random() * SNOWMOBILE_COLORS.length) | 0],
+    pal: PALETTES[(Math.random() * PALETTES.length) | 0],
+    dir: fromLeft ? 1 : -1,
+    x: fromLeft ? -160 * S : W + 160 * S,
+    y: 0,
+    vy: 0, vx: 0,
+    speed: (235 + Math.random() * 65) * S,
+    s: (1.7 + Math.random() * 0.25) * S,
+    wheelPhase: 0,
+    rot: 0, spin: 0,
+    airborne: false,
+    crashed: false, crashT: 0,
+    land: 0,
+    sprayTimer: 0,
+    smokeTimer: 0,
+    t: 0,
+    alpha: 0,
+    dead: false
+  };
+  p.y = groundYAt(p.x);
+  snowmobiles.push(p);
+  return p;
+}
+
+function updateSnowmobile(p, dt, time) {
+  p.t += dt;
+  p.alpha = Math.min(1, p.alpha + dt * 3);
+  p.land *= (1 - Math.min(1, dt * 4));
+  const G = 2600 * S;
+
+  // ---- авария: кувыркается и тает ----
+  if (p.crashed) {
+    p.crashT += dt;
+    p.vy += G * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rot += p.spin * dt;
+    p.vx *= (1 - Math.min(1, dt * 1.6));
+    p.spin *= (1 - Math.min(1, dt * 1.8));
+    const gy = groundYAt(p.x);
+    if (p.y >= gy) {
+      p.y = gy;
+      if (-p.vy > 110 * S) {
+        p.vy = -p.vy * 0.34; p.vx *= 0.6; p.spin *= 0.6;
+        for (let k = 0; k < 3; k++) {
+          addPuff(p.x + (Math.random() * 30 - 15) * p.s, gy - 4 * S,
+                  (Math.random() * 2 - 1) * 130 * S, (-40 - Math.random() * 80) * S,
+                  (3 + Math.random() * 4) * S);
+        }
+      } else { p.vy = 0; }
+    }
+    if (p.x < -220 * S || p.x > W + 220 * S) p.dead = true;
+    if (p.crashT > 3.0) {
+      p.alpha -= dt / 1.3;
+      if (p.alpha <= 0) { p.alpha = 0; p.dead = true; }
+    }
+    return;
+  }
+
+  // ---- езда по рельефу с прыжками ----
+  const nx = p.x + p.dir * p.speed * dt;
+  if (p.airborne) {
+    p.vy += G * dt;
+    p.y += p.vy * dt;
+    p.x = nx;
+    const gy = groundYAt(p.x);
+    if (p.y >= gy) {                        // посадка
+      p.y = gy;
+      p.airborne = false;
+      p.land = Math.min(1, -p.vy / (280 * S));
+      p.vy = 0;
+      for (let k = 0; k < 4; k++) {
+        addPuff(p.x + (Math.random() * 26 - 13) * p.s, gy - 3 * S,
+                (Math.random() * 2 - 1) * 150 * S, (-50 - Math.random() * 90) * S,
+                (3 + Math.random() * 5) * S);
+      }
+    }
+  } else {
+    const gyNext = groundYAt(nx);
+    const yBall = p.y + p.vy * dt + 0.5 * G * dt * dt;   // баллистическая траектория
+    if (yBall >= gyNext) {                  // рельеф держит — едем по поверхности
+      p.vy = (gyNext - p.y) / Math.max(dt, 1e-4);
+      p.y = gyNext;
+      p.x = nx;
+    } else {                                // склон ушёл из-под гусеницы — отрыв/прыжок
+      p.airborne = true;
+      p.vy += G * dt;
+      p.y = yBall;
+      p.x = nx;
+    }
+  }
+
+  // наклон корпуса: на земле повторяет уклон, в полёте слегка задирает нос
+  if (!p.airborne) {
+    const gyA = groundYAt(p.x - 2 * S);
+    const gyB = groundYAt(p.x + 2 * S);
+    const slope = Math.atan2(gyB - gyA, 4 * S);
+    p.rot += (slope - p.rot) * Math.min(1, dt * 8);
+  }
+
+  p.wheelPhase += dt * (p.speed / (7 * p.s));
+
+  // снежный веер из-под гусеницы
+  p.sprayTimer -= dt;
+  if (p.sprayTimer <= 0) {
+    p.sprayTimer = 0.02 + Math.random() * 0.03;
+    const bx = p.x - p.dir * 18 * p.s;
+    addPuff(bx, p.y - 2 * S,
+            -p.dir * (70 + Math.random() * 150) * p.s,
+            (-60 - Math.random() * 140) * p.s,
+            (2 + Math.random() * 4) * p.s);
+  }
+  // дым из выхлопа
+  p.smokeTimer -= dt;
+  if (p.smokeTimer <= 0) {
+    p.smokeTimer = 0.16 + Math.random() * 0.16;
+    addPuff(p.x - p.dir * 6 * p.s, p.y - 30 * p.s,
+            -p.dir * (6 + Math.random() * 16) * p.s,
+            (-18 - Math.random() * 22) * p.s,
+            (2 + Math.random() * 2.5) * p.s, true);
+  }
+
+  if (p.dir > 0 && p.x > W + 160 * S) p.dead = true;
+  if (p.dir < 0 && p.x < -160 * S) p.dead = true;
+}
+
+function drawSnowmobile(p, time) {
+  const s = p.s;
+  const gy = groundYAt(p.x);
+  const body = p.body;
+  const bodyDark  = shadeColor(body, -0.32);
+  const bodyLight = shadeColor(body, 0.22);
+  const pal = p.pal;
+
+  ctx.save();
+  ctx.globalAlpha = p.alpha;
+
+  // тень — поджимается, когда снегоход в воздухе
+  const air = Math.max(0, gy - p.y);
+  const shScale = clamp(1 - air / (150 * s), 0.25, 1);
+  ctx.fillStyle = `rgba(104,134,178,${0.30 * shScale})`;
+  ctx.beginPath();
+  ctx.ellipse(p.x, gy + 2, 32 * s * shScale, 6.5 * s * shScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const shake = p.land * Math.sin(time * 70) * 2.2;
+  ctx.save();
+  ctx.translate(p.x, p.y + shake * s);
+  ctx.rotate(p.rot);
+  ctx.scale(p.dir * s, s);
+
+  // ================= ГУСЕНИЦА =================
+  ctx.fillStyle = '#141b24';
+  rr(-24, -10, 30, 10, 4.2); ctx.fill();
+  ctx.strokeStyle = '#33404f';              // протектор
+  ctx.lineWidth = 1;
+  for (let k = -23; k <= 4; k += 3.2) {
+    ctx.beginPath(); ctx.moveTo(k, -9.6); ctx.lineTo(k, -0.6); ctx.stroke();
+  }
+  ctx.fillStyle = '#5f6d80';                // катки
+  ctx.beginPath(); ctx.arc(-20, -5, 3.0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-4, -5, 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#33404f';
+  ctx.beginPath(); ctx.arc(-20, -5, 1.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-4, -5, 1.1, 0, Math.PI * 2); ctx.fill();
+
+  // ================= ЛЫЖА =================
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#68758a';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(18, -14); ctx.lineTo(24, -3); ctx.stroke();
+  ctx.strokeStyle = '#8b98ac';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(22, -13); ctx.lineTo(26, -3); ctx.stroke();
+  const ski = ctx.createLinearGradient(0, -5, 0, 2);
+  ski.addColorStop(0, '#eef4fb');
+  ski.addColorStop(1, '#9fb0c4');
+  ctx.fillStyle = ski;
+  ctx.beginPath();
+  ctx.moveTo(12, -2.6);
+  ctx.quadraticCurveTo(22, -5.2, 32, -1.4);
+  ctx.quadraticCurveTo(34, -0.4, 32, 1.2);
+  ctx.quadraticCurveTo(22, -1.2, 12, 0.8);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#93a3b8';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  // ================= КОРПУС =================
+  const bg = ctx.createLinearGradient(0, -26, 0, -8);
+  bg.addColorStop(0, bodyLight);
+  bg.addColorStop(0.55, body);
+  bg.addColorStop(1, bodyDark);
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.moveTo(-22, -9);
+  ctx.lineTo(-22, -15);
+  ctx.quadraticCurveTo(-16, -23, 0, -23.5);
+  ctx.quadraticCurveTo(14, -23, 22, -15);
+  ctx.quadraticCurveTo(27, -11, 28, -8.5);
+  ctx.quadraticCurveTo(20, -6.4, 6, -7.6);
+  ctx.lineTo(-22, -9);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.20)';   // блик по капоту
+  ctx.beginPath();
+  ctx.moveTo(-19, -16);
+  ctx.quadraticCurveTo(-8, -22, 7, -21.5);
+  ctx.quadraticCurveTo(-6, -18.6, -19, -14);
+  ctx.closePath(); ctx.fill();
+
+  // ================= СИДЕНЬЕ =================
+  ctx.fillStyle = '#1b2430';
+  ctx.beginPath();
+  ctx.moveTo(-20, -23);
+  ctx.lineTo(-4, -23);
+  ctx.quadraticCurveTo(-2, -25.6, -5, -26.4);
+  ctx.lineTo(-19, -25.8);
+  ctx.quadraticCurveTo(-21, -24.8, -20, -23);
+  ctx.closePath(); ctx.fill();
+
+  // ================= ВЕТРОВОЕ СТЕКЛО =================
+  const wc = ctx.createLinearGradient(6, -38, 18, -24);
+  wc.addColorStop(0, 'rgba(214,236,255,0.92)');
+  wc.addColorStop(1, 'rgba(120,170,215,0.82)');
+  ctx.fillStyle = wc;
+  ctx.beginPath();
+  ctx.moveTo(7, -24.5);
+  ctx.lineTo(19, -20.5);
+  ctx.lineTo(16, -33.5);
+  ctx.lineTo(7, -35);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = 1.0;
+  ctx.stroke();
+
+  // ================= РУЛЬ =================
+  ctx.strokeStyle = '#2b3644';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(12, -27); ctx.lineTo(20, -26); ctx.stroke();
+  ctx.fillStyle = '#3a4552';
+  ctx.beginPath(); ctx.arc(20, -26, 1.8, 0, Math.PI * 2); ctx.fill();
+
+  // ================= ВОДИТЕЛЬ =================
+  if (!p.crashed) {
+    // нога на подножке
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = pal.trouser;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(-9, -26); ctx.lineTo(-1, -29); ctx.lineTo(7, -24); ctx.stroke();
+    ctx.fillStyle = pal.boot;
+    rr(4, -25.6, 6, 4.2, 1.7); ctx.fill();
+
+    // торс
+    const tg = ctx.createLinearGradient(-12, -40, 4, -24);
+    tg.addColorStop(0, pal.coatLight);
+    tg.addColorStop(0.6, pal.coat);
+    tg.addColorStop(1, pal.coatDark);
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(-12, -25);
+    ctx.lineTo(-1, -24.5);
+    ctx.quadraticCurveTo(3, -33, 0, -40.5);
+    ctx.lineTo(-10, -40);
+    ctx.quadraticCurveTo(-14, -33, -12, -25);
+    ctx.closePath(); ctx.fill();
+
+    // рука к рулю
+    ctx.strokeStyle = pal.coatDark;
+    ctx.lineWidth = 3.0;
+    ctx.beginPath(); ctx.moveTo(-2, -38); ctx.lineTo(9, -33); ctx.lineTo(18, -29); ctx.stroke();
+    ctx.fillStyle = pal.glove;
+    ctx.beginPath(); ctx.arc(18, -29, 2.2, 0, Math.PI * 2); ctx.fill();
+
+    // голова и шлем
+    ctx.fillStyle = pal.skin;
+    ctx.beginPath(); ctx.arc(2, -45, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.hat;
+    ctx.beginPath(); ctx.arc(2, -45, 5.0, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-3, -45.4, 10, 2.3);
+    ctx.fillStyle = '#243040';                 // визор
+    ctx.beginPath();
+    ctx.moveTo(2, -45);
+    ctx.lineTo(7.4, -44.4);
+    ctx.lineTo(7, -41.6);
+    ctx.lineTo(1.6, -41.9);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.30)';
+    ctx.beginPath();
+    ctx.moveTo(3, -44.6); ctx.lineTo(5.2, -44.4); ctx.lineTo(4.8, -42.6); ctx.lineTo(3, -42.7);
+    ctx.closePath(); ctx.fill();
+
+    // шарф, развевается назад
+    const wag = Math.sin(time * 12 + p.id) * 2.2;
+    ctx.fillStyle = pal.scarf;
+    ctx.beginPath();
+    ctx.moveTo(-4, -42);
+    ctx.quadraticCurveTo(-14, -38 + wag, -25, -34 + wag * 1.4);
+    ctx.lineTo(-23, -30.5 + wag * 1.4);
+    ctx.quadraticCurveTo(-13, -33 + wag, -3, -38);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // ================= ОГНИ =================
+  const blink = Math.sin(time * 9 + p.id) > -0.4;
+  if (blink) {                                 // фара с бликом
+    const glow = ctx.createRadialGradient(28, -11, 0, 28, -11, 12);
+    glow.addColorStop(0, 'rgba(255,240,170,0.55)');
+    glow.addColorStop(1, 'rgba(255,240,170,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(28, -11, 12, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#fff2b0';
+  ctx.beginPath(); ctx.arc(28, -11, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e0453a';                   // задний фонарь
+  rr(-23, -13, 2.2, 4.5, 1.0); ctx.fill();
+
+  ctx.restore();
+  ctx.restore();
+
+  // ник зрителя
+  if (p.name) {
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.font = `bold ${Math.round(13 * s)}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(15,25,40,0.82)';
+    ctx.strokeText(p.name, p.x, p.y - 60 * s + shake * s);
+    ctx.fillStyle = p.nameColor;
+    ctx.fillText(p.name, p.x, p.y - 60 * s + shake * s);
+    ctx.restore();
+  }
+}
+
+// Авария: снегоход врезался в снегоуборочную машину.
+function crashSnowmobile(p, pl) {
+  if (p.crashed) return;
+  p.crashed = true;
+  p.crashT = 0;
+  p.airborne = true;
+  p.vy = -(260 + Math.random() * 140) * S;
+  p.vx = -p.dir * (90 + Math.random() * 70) * S;
+  p.spin = (Math.random() * 2 - 1) * 9 + p.dir * 6;
+
+  // водителя выбрасывает — он кувыркается и убегает (общий нокдаун)
+  const rider = spawnCleaner(p.name, p.nameColor);
+  if (rider) {
+    rider.x = p.x + p.dir * 4 * p.s;
+    rider.dir = -p.dir;
+    rider.alpha = 1;
+    rider.state = 'work';
+    rider.dy = -26 * S;
+    knockCleaner(rider, -p.dir, 1.6);
+    rider.vy -= 140 * S;
+  }
+
+  // снег и искры от удара
+  for (let k = 0; k < 10; k++) {
+    addPuff(p.x + (Math.random() * 40 - 20) * p.s,
+            p.y - 16 * S + (Math.random() * 20 - 10) * S,
+            (Math.random() * 2 - 1) * 260 * S,
+            (-120 - Math.random() * 220) * S,
+            (3 + Math.random() * 6) * S);
+  }
+  pl.bump = Math.min(1, pl.bump + 1.0);
+}
+
+function snowmobileCollisions() {
+  for (const p of snowmobiles) {
+    if (p.crashed) continue;
+    const back  = p.x - p.dir * 24 * p.s;
+    const front = p.x + p.dir * 30 * p.s;
+    const lo = Math.min(back, front);
+    const hi = Math.max(back, front);
+
+    // сбивает людей
+    for (const c of cleaners) {
+      if (c.knocked) continue;
+      if (c.x > lo && c.x < hi) {
+        knockCleaner(c, p.dir, 1.3);
+        addPuff(c.x, groundYAt(c.x) - 4 * S, p.dir * 110 * S, -80 * S, 5 * S);
+      }
+    }
+    for (const b of builders) {
+      if (b.knocked) continue;
+      if (b.x > lo && b.x < hi) {
+        knockCleaner(b, p.dir, 1.3);
+        addPuff(b.x, groundYAt(b.x) - 4 * S, p.dir * 110 * S, -80 * S, 5 * S);
+      }
+    }
+
+    // врезается в снегоуборочную машину — разбивается
+    for (const pl of plows) {
+      const pback  = pl.x - pl.dir * 34 * pl.s;
+      const pfront = pl.x + pl.dir * 58 * pl.s;
+      const plo = Math.min(pback, pfront);
+      const phi = Math.max(pback, pfront);
+      if (hi > plo && lo < phi) { crashSnowmobile(p, pl); break; }
+    }
+  }
+}
+
 /* -------------------- ЛЕПЩИКИ СНЕГОВИКОВ --------------------- */
 let builderId = 0;
 
@@ -1665,6 +2092,7 @@ let lastGlobalCommand = -999;
 let lastPlow = -999;
 let lastBlizzard = -999;
 let lastSnowman = -999;
+let lastSnowmobile = -999;
 
 function startBlizzard() {
   blizzardT = CONFIG.twitch.blizzardDuration;
@@ -1695,12 +2123,15 @@ function handlePrivmsg(tags, message) {
   const bAlt  = (T.blizzardAltCommand || '').toLowerCase().replace(/\s+/g, '');
   const sMain = (T.snowmanCommand || '').toLowerCase().replace(/\s+/g, '');
   const sAlt  = (T.snowmanAltCommand || '').toLowerCase().replace(/\s+/g, '');
+  const mMain = (T.snowmobileCommand || '').toLowerCase().replace(/\s+/g, '');
+  const mAlt  = (T.snowmobileAltCommand || '').toLowerCase().replace(/\s+/g, '');
 
   const isClean    = norm === main || (alt && norm === alt);
   const isPlow     = pMain && (norm === pMain || (pAlt && norm === pAlt));
   const isBlizzard = bMain && (norm === bMain || (bAlt && norm === bAlt));
   const isSnowman  = sMain && (norm === sMain || (sAlt && norm === sAlt));
-  if (!isClean && !isPlow && !isBlizzard && !isSnowman) return;
+  const isSnowmobile = mMain && (norm === mMain || (mAlt && norm === mAlt));
+  if (!isClean && !isPlow && !isBlizzard && !isSnowman && !isSnowmobile) return;
 
   const user = (tags && (tags['display-name'] || tags.login)) || '';
   const uid = String((tags && tags['user-id']) || user).toLowerCase();
@@ -1742,6 +2173,13 @@ function handlePrivmsg(tags, message) {
     lastGlobalCommand = time;
     lastSnowman = time;
     spawnBuilder(user, color);
+  } else if (isSnowmobile) {
+    if (time - lastSnowmobile < T.snowmobileCooldown) return;
+    if (snowmobiles.length >= Math.max(1, T.maxSnowmobiles)) return;
+    cooldowns[key] = time;
+    lastGlobalCommand = time;
+    lastSnowmobile = time;
+    spawnSnowmobile(user, color);
   }
 
   // чистка таблицы кулдаунов
@@ -1888,6 +2326,9 @@ window.addEventListener('keydown', (e) => {
   }
   if (CONFIG.testKey && (k === 'n' || k === 'т')) {
     spawnBuilder('Тестер', '#7fd0ff');
+  }
+  if (CONFIG.testKey && (k === 'g' || k === 'п')) {
+    spawnSnowmobile('Тестер', '#7fd0ff');
   }
 });
 
@@ -2098,8 +2539,16 @@ function frameLoop(now) {
     if (p.dead) plows.splice(i, 1);
   }
 
+  // ---- снегоходы ----
+  for (let i = snowmobiles.length - 1; i >= 0; i--) {
+    const p = snowmobiles[i];
+    updateSnowmobile(p, dt, time);
+    if (p.dead) snowmobiles.splice(i, 1);
+  }
+
   // ---- столкновения ----
   if (plows.length || cleaners.length > 1) resolveCollisions();
+  if (snowmobiles.length) snowmobileCollisions();
 
   // ---- оседание снега ----
   if (frame % 6 === 0) relax(0, cols - 2, 1);
@@ -2115,6 +2564,7 @@ function frameLoop(now) {
   for (let i = 0; i < cleaners.length; i++) drawCleaner(cleaners[i], time);
   for (let i = 0; i < builders.length; i++) drawBuilder(builders[i], time);
   for (let i = 0; i < plows.length; i++) drawPlow(plows[i], time);
+  for (let i = 0; i < snowmobiles.length; i++) drawSnowmobile(snowmobiles[i], time);
   drawParticles(true);           // крупные ближние снежинки — поверх
   drawPuffs(dt);
 
@@ -2135,6 +2585,7 @@ try {
   if (qs.get('plowcmd')) CONFIG.twitch.plowCommand = qs.get('plowcmd');
   if (qs.get('blizzardcmd')) CONFIG.twitch.blizzardCommand = qs.get('blizzardcmd');
   if (qs.get('snowmancmd')) CONFIG.twitch.snowmanCommand = qs.get('snowmancmd');
+  if (qs.get('snowmobilecmd')) CONFIG.twitch.snowmobileCommand = qs.get('snowmobilecmd');
   if (qs.get('debug') === '1') CONFIG.debug = true;
   const bgParam = qs.get('bg');   // '1' — тёмный фон, '0' — прозрачный (для встраивания на сайт)
   if (bgParam === '1') {
@@ -2164,6 +2615,7 @@ window.SnowOverlay = {
   spawnCleaner: (name, color) => spawnCleaner(name, color),
   spawnPlow: (name, color) => spawnPlow(name, color),
   spawnBuilder: (name, color) => spawnBuilder(name, color),
+  spawnSnowmobile: (name, color) => spawnSnowmobile(name, color),
   blizzard: (seconds) => { blizzardT = seconds || CONFIG.twitch.blizzardDuration; },
   clear: () => { height.fill(0); particles.length = 0; },
   storm: () => { cycleTime = 0; }
@@ -2187,6 +2639,8 @@ window.addEventListener('message', (ev) => {
     startBlizzard();                  // !снегопад
   } else if (eq(T.snowmanCommand) || eq(T.snowmanAltCommand)) {
     spawnBuilder(nick, color);        // !снеговик
+  } else if (eq(T.snowmobileCommand) || eq(T.snowmobileAltCommand)) {
+    spawnSnowmobile(nick, color);     // !снегоход
   }
 });
 
@@ -2206,11 +2660,12 @@ if (DEMO) {
   const act = () => {
     const nick  = cast[step % cast.length];
     const color = colors[step % colors.length];
-    switch (step % 4) {
+    switch (step % 5) {
       case 0:  spawnCleaner(nick, color); break;
       case 1:  spawnBuilder(nick, color); break;
       case 2:  spawnPlow(nick, color);    break;
-      default: startBlizzard();           break;
+      case 3:  startBlizzard();           break;
+      default: spawnSnowmobile(nick, color); break;
     }
     step++;
   };
