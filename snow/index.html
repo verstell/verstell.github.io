@@ -2702,12 +2702,12 @@ if (DEMO) {
     height[i] = CONFIG.maxDepth * 0.32 * (0.5 + 0.6 * Math.abs(Math.sin(i * 0.11)));
   }
 
-  // сами вызываем героев по очереди — как будто их пишут в чате
-  const cast = ['pixel_deer', 'snowdrop', 'nightowl', 'kiwiberry', 'mochi', 'nordly'];
+  // сами вызываем героев со случайными никнеймами — как будто их пишут в чате
+  const cast = ['SYSLOV171', 'GUACAMOLEMOLLY', 'JaguarN1', 'SLONINSIDE', 'He_MEDIYKA', 'KUllTURA', 'RUSLENG13', 'cesktinaa', 'ivansosiskin', 'd1pro4', 'm1xerboy', 'Arturchik_', 'ivan_humov', 'leva2k', 'nastuhan99'];
   const colors = ['#7fd0ff', '#ffc57f', '#8ef0b8', '#c9a8ff'];
   let step = 0;
   const act = () => {
-    const nick  = cast[step % cast.length];
+    const nick  = cast[Math.floor(Math.random() * cast.length)];
     const color = colors[step % colors.length];
     switch (step % 5) {
       case 0:  spawnCleaner(nick, color); break;
