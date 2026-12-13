@@ -30,7 +30,7 @@
    зажать ЛКМ над сугробом и «сметать» снег.
 
    Чат Twitch:
-   - КОМАНДА !снег  — зритель вызывает человечка с метлой,
+   - КОМАНДА !снег  — зритель вызывает человечка с лопатой,
      который убирает снег (показан ник зрителя).
    - КОМАНДА !почистить — приезжает снегоуборочная машина
      и вычищает весь снег разом.
@@ -78,7 +78,7 @@ const CONFIG = {
   twitch: {
     enabled:      true,
     channel:      '',        // <-- НИК КАНАЛА, например: 'kefir_play'
-    command:      '!снег',   // команда в чате: выходит человечек с метлой
+    command:      '!снег',   // команда в чате: выходит человечек с лопатой
     altCommand:   '!snow',   // вторая команда (можно оставить пустой)
     userCooldown: 90,        // персональный кулдаун зрителя, сек
     globalCooldown: 1.5,     // общий кулдаун, сек
@@ -382,7 +382,7 @@ function addPuff(x, y, vx, vy, r, smoke) {
   puffs.push({ x, y, vx, vy, r, life: 1, smoke: !!smoke });
 }
 
-/* --------------- УБОРКА СНЕГА (щётка / метла) ------------------ */
+/* --------------- УБОРКА СНЕГА (лопата) ------------------ */
 function sweepSnow(x, radius, power, dt, dir) {
   const ci = Math.floor(x / RES);
   const rc = Math.max(1, Math.ceil(radius / RES));
@@ -489,36 +489,59 @@ function spawnCleaner(name, color) {
   return c;
 }
 
-// Геометрия метлы в локальных координатах персонажа.
-// Рука (точка хвата) двигается вперёд при замахе, а кончик метлы
-// остаётся у земли — получается читаемый «гребок» по снегу.
-function broomGeom(c) {
+// Геометрия лопаты в локальных координатах персонажа.
+// Рукоять держат двумя руками: верхний хват сильнее уходит вперёд при
+// копке, а штык остаётся у снега — получается читаемый «загребающий» цикл
+// (копка -> подъём -> сброс -> возврат).
+function shovelGeom(c) {
   const working = c.state === 'work';
-  const st = 0.5 - 0.5 * Math.cos(c.sweepPhase);   // 0..1 — фаза гребка
+
+  // опорные позы: [верхний хват x,y] и [режущая кромка штыка x,y].
+  // Штык всегда остаётся впереди рук — так лопата читается на любом кадре:
+  // втыкает в снег -> поднимает -> отбрасывает вперёд-вверх -> возврат.
+  const IDLE = [6.6, -19.4, 13.0, -1.4];
+  const DIG  = [9.0, -17.8, 21.5, -0.6];
+  const LIFT = [6.8, -22.6, 16.0, -9.0];
+  const TOSS = [4.6, -24.6, 16.5, -16.0];
+
+  const sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const mix = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t,
+                            A[2] + (B[2] - A[2]) * t, A[3] + (B[3] - A[3]) * t];
+
   let gripX, gripY, tipX, tipY;
   if (working) {
-    gripX = 6.8 + st * 2.8;
-    gripY = -20.6 + st * 1.6;
-    tipX  = 9.5 + st * 17.5;
-    tipY  = -0.8;
+    const f = ((c.sweepPhase / (Math.PI * 2)) % 1 + 1) % 1;   // 0..1
+    let pose;
+    if (f < 0.30)      pose = mix(IDLE, DIG,  sm(f / 0.30));
+    else if (f < 0.55) pose = mix(DIG,  LIFT, sm((f - 0.30) / 0.25));
+    else if (f < 0.70) pose = mix(LIFT, TOSS, sm((f - 0.55) / 0.15));
+    else               pose = mix(TOSS, IDLE, sm((f - 0.70) / 0.30));
+    gripX = pose[0]; gripY = pose[1]; tipX = pose[2]; tipY = pose[3];
   } else {
-    gripX = 7.0;
-    gripY = -20.6;
-    tipX  = 12.8 + Math.sin(c.sweepPhase) * 1.4;
-    tipY  = -2.6 + Math.sin(c.sweepPhase) * 0.9;
+    const sw = Math.sin(c.sweepPhase);
+    gripX = 6.4 + sw * 0.6;
+    gripY = -19.6 + sw * 0.5;
+    tipX  = 12.6 + sw * 1.2;
+    tipY  = -1.8 + Math.abs(sw) * 1.1;
   }
+
   const dx = tipX - gripX;
   const dy = tipY - gripY;
-  return {
-    gripX, gripY, tipX, tipY,
-    L: Math.hypot(dx, dy),
-    ang: Math.atan2(-dx, dy),
-    working
-  };
+  const L = Math.hypot(dx, dy);
+  const ang = Math.atan2(dy, dx);                 // направление черенка (от хвата к штыку)
+  const bladeLen = 6.4;
+  const neckX = tipX - Math.cos(ang) * bladeLen;  // конец черенка (начало штыка)
+  const neckY = tipY - Math.sin(ang) * bladeLen;
+  const handBackX = gripX + (neckX - gripX) * 0.42;   // нижний хват
+  const handBackY = gripY + (neckY - gripY) * 0.42;
+
+  return { gripX, gripY, tipX, tipY, neckX, neckY,
+           handBackX, handBackY, L, ang, bladeLen, working };
 }
 
-function broomPoint(c) {
-  const g = broomGeom(c);
+// Мировая точка штыка — по ней идёт «сгребание» снега.
+function shovelPoint(c) {
+  const g = shovelGeom(c);
   const working = c.state === 'work';
   const bob = -Math.abs(Math.sin(c.walkPhase)) * 1.5 * (working || c.knocked ? 0.42 : 1);
   const s = c.scale;
@@ -610,9 +633,9 @@ function updateCleaner(c, dt, time) {
     height[fi] = Math.max(0, height[fi] - 1.5 * S);
   }
 
-  // сама уборка — широким гребком от кончика метлы
-  const bp = broomPoint(c);
-  sweepSnow(bp.x, 36 * c.scale, (working ? 150 : 26) * S, dt, c.dir);
+  // сама уборка — штык лопаты загребает снег
+  const bp = shovelPoint(c);
+  sweepSnow(bp.x, 34 * c.scale, (working ? 165 : 26) * S, dt, c.dir);
 }
 
 function drawCleaner(c, time) {
@@ -673,25 +696,6 @@ function drawCleaner(c, time) {
   };
   leg(wp + Math.PI, true);            // дальняя нога
   leg(wp, false);                     // ближняя нога
-
-  // ================= ДАЛЬНЯЯ РУКА =================
-  {
-    const a = Math.sin(wp + Math.PI) * 0.75 * amt;
-    const sx = -3.4, sy = -28.2;
-    const ex = sx + Math.sin(a) * 5.2;
-    const ey = sy + Math.cos(a) * 5.2;
-    const hx = ex + Math.sin(a * 0.5) * 5.0;
-    const hy = ey + Math.cos(a * 0.5) * 5.0;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = pal.coatDark;
-    ctx.lineWidth = 3.6;
-    ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.quadraticCurveTo(ex, ey, hx, hy);
-    ctx.stroke();
-    ctx.fillStyle = pal.glove;
-    ctx.beginPath(); ctx.arc(hx, hy, 2.5, 0, Math.PI * 2); ctx.fill();
-  }
 
   // ================= ПАЛЬТО =================
   {
@@ -787,56 +791,90 @@ function drawCleaner(c, time) {
     ctx.beginPath(); ctx.arc(1.4, hy0 - 9.2, 1.5, 0, Math.PI * 2); ctx.fill();
   }
 
-  // ================= МЕТЛА =================
-  const bg = broomGeom(c);
+  // ================= ЛОПАТА =================
+  const bg = shovelGeom(c);
+  const shaftLen = Math.hypot(bg.neckX - bg.gripX, bg.neckY - bg.gripY);
+  const bl = bg.bladeLen;
   ctx.save();
   ctx.translate(bg.gripX, bg.gripY);
   ctx.rotate(bg.ang);
-  const L = bg.L;
 
-  const wg = ctx.createLinearGradient(-1.5, 0, 1.5, 0);           // черенок
-  wg.addColorStop(0, '#a9713f');
-  wg.addColorStop(0.45, '#e3b479');
-  wg.addColorStop(1, '#8a5a2c');
+  // черенок
+  const wg = ctx.createLinearGradient(0, -1.4, 0, 1.4);
+  wg.addColorStop(0, '#c58c4e');
+  wg.addColorStop(0.5, '#eec089');
+  wg.addColorStop(1, '#96662f');
   ctx.strokeStyle = wg;
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, L * 0.72); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(shaftLen, 0); ctx.stroke();
 
-  ctx.fillStyle = '#7f8b99';                                      // обвязка
-  rr(-2.0, L * 0.72 - 1.0, 4.0, 3.2, 1.1); ctx.fill();
+  // верхняя D-рукоять
+  ctx.strokeStyle = '#7d5230';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(-3.2, -2.1);
+  ctx.quadraticCurveTo(1.8, 0, -3.2, 2.1);
+  ctx.stroke();
 
-  ctx.strokeStyle = '#e8ca8c';                                    // прутья
-  ctx.lineWidth = 1.5;
-  for (let k = -4; k <= 4; k++) {
-    ctx.beginPath();
-    ctx.moveTo(k * 0.32, L * 0.74);
-    ctx.quadraticCurveTo(k * 0.95, L * 0.88, k * 1.85, L);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = 'rgba(150,110,60,0.5)';
+  // штык (металлический совок)
+  const bx = shaftLen;
+  const mg = ctx.createLinearGradient(bx, -5, bx + bl, 5);
+  mg.addColorStop(0, '#c9d4dd');
+  mg.addColorStop(0.45, '#9aa8b4');
+  mg.addColorStop(1, '#eef3f7');
+  ctx.fillStyle = mg;
+  ctx.beginPath();
+  ctx.moveTo(bx, -2.4);
+  ctx.lineTo(bx + bl * 0.30, -4.8);
+  ctx.lineTo(bx + bl * 0.72, -5.0);
+  ctx.quadraticCurveTo(bx + bl + 1.6, 0, bx + bl * 0.72, 5.0);
+  ctx.lineTo(bx + bl * 0.30, 4.8);
+  ctx.lineTo(bx, 2.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(70,86,100,0.55)';
+  ctx.lineWidth = 0.7;
+  ctx.stroke();
+
+  // ребро жёсткости и заклёпки
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
   ctx.lineWidth = 0.9;
-  for (let k = -3; k <= 3; k++) {
-    ctx.beginPath();
-    ctx.moveTo(k * 0.5, L * 0.76);
-    ctx.lineTo(k * 2.2, L * 0.99);
-    ctx.stroke();
-  }
+  ctx.beginPath();
+  ctx.moveTo(bx + bl * 0.18, -3.4);
+  ctx.quadraticCurveTo(bx + bl * 0.55, 0, bx + bl * 0.18, 3.4);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(70,86,100,0.6)';
+  ctx.beginPath(); ctx.arc(bx + 1.4, -1.6, 0.55, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(bx + 1.4, 1.6, 0.55, 0, Math.PI * 2); ctx.fill();
+
+  // режущая кромка
+  ctx.strokeStyle = '#f2f6f9';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(bx + bl * 0.72, -5.0);
+  ctx.quadraticCurveTo(bx + bl + 1.6, 0, bx + bl * 0.72, 5.0);
+  ctx.stroke();
   ctx.restore();
 
-  // ================= ПЕРЕДНЯЯ РУКА (держит метлу) =================
-  {
-    const sx = 3.4, sy = -28.2;
+  // ================= РУКИ НА РУКОЯТИ (двумя руками) =================
+  const armTo = (tx, ty, sxv, syv, col, width) => {
     ctx.lineCap = 'round';
-    ctx.strokeStyle = pal.coat;
-    ctx.lineWidth = 3.8;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = width;
     ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.quadraticCurveTo(sx + 4.5, sy + 3.5, bg.gripX, bg.gripY);
+    ctx.moveTo(sxv, syv);
+    ctx.quadraticCurveTo((sxv + tx) / 2 + 2.6, (syv + ty) / 2 + 2.2, tx, ty);
     ctx.stroke();
-    ctx.fillStyle = pal.glove;                                    // варежка
-    ctx.beginPath(); ctx.arc(bg.gripX, bg.gripY, 2.7, 0, Math.PI * 2); ctx.fill();
-  }
+  };
+  // дальняя рука — к нижнему хвату
+  armTo(bg.handBackX, bg.handBackY, -1.4, -28.6, pal.coatDark, 3.5);
+  ctx.fillStyle = pal.glove;
+  ctx.beginPath(); ctx.arc(bg.handBackX, bg.handBackY, 2.4, 0, Math.PI * 2); ctx.fill();
+  // ближняя рука — к верхнему хвату
+  armTo(bg.gripX, bg.gripY, 3.4, -28.2, pal.coat, 3.8);
+  ctx.fillStyle = pal.glove;
+  ctx.beginPath(); ctx.arc(bg.gripX, bg.gripY, 2.7, 0, Math.PI * 2); ctx.fill();
 
   ctx.restore(); // локальные координаты
   ctx.restore(); // альфа/состояние
@@ -955,9 +993,10 @@ function drawPlow(p, time) {
   ctx.fill();
 
   ctx.save();
-  // лёгкая вибрация от двигателя
+  // лёгкая вибрация от двигателя + покачивание на подвеске
   const rumble = Math.sin(time * 58) * 1.6 * p.bump + Math.sin(time * 31) * 0.35;
-  ctx.translate(p.x + rumble * s, gy);
+  const bob = -Math.abs(Math.sin(time * 11 + p.id)) * 0.55 - Math.sin(time * 47 + p.id) * 0.22;
+  ctx.translate(p.x + rumble * s, gy + bob * s);
   ctx.scale(p.dir * s, s);
 
   // ================= ОТВАЛ =================
@@ -1485,8 +1524,11 @@ function drawSnowman(sm, time) {
   ctx.fill();
 
   ctx.save();
-  ctx.translate(sm.x, gy + (sm.dy || 0));
-  ctx.rotate(sm.rot || 0);
+  const idle = sm.knocked ? 0 : 1;                 // покачивание «живого» снеговика
+  const sway = Math.sin(time * 1.5 + sm.seed) * 0.026 * idle;
+  const bobY = -Math.abs(Math.sin(time * 1.9 + sm.seed)) * 0.35 * idle;
+  ctx.translate(sm.x, gy + (sm.dy || 0) + bobY);
+  ctx.rotate((sm.rot || 0) + sway);
   ctx.scale(sm.facing * s, s);
 
   const ball = (cx, cy, R) => {
@@ -1664,12 +1706,11 @@ function handlePrivmsg(tags, message) {
   const uid = String((tags && tags['user-id']) || user).toLowerCase();
   const color = (tags && tags.color) || RANDOM_COLORS[(Math.abs(hashStr(user)) % RANDOM_COLORS.length)];
 
-  // персональный кулдаун считается отдельно для каждой команды,
-  // иначе !снегопад блокирует потом !снеговик для этого же зрителя на 90 сек
-  const cmdId = isSnowman ? 'snowman' : isPlow ? 'plow' : isBlizzard ? 'blizzard' : 'clean';
-  const key   = uid + '|' + cmdId;
+  // Персональный кулдаун — ОДИН на зрителя и общий для всех команд:
+  // вызвал !снег — сразу за ним !снеговик/!почистить/!снегопад уже нельзя (ждёт userCooldown).
+  const key = uid;
 
-  // Команда !снег — без общего кулдауна; персональный лимит зрителя (90с) сохранён.
+  // Команда !снег — без общего (канального) кулдауна; персональный лимит зрителя сохранён.
   if (isClean) {
     if (cooldowns[key] !== undefined && time - cooldowns[key] < T.userCooldown) return;
     if (cleaners.length >= Math.max(1, T.maxCleaners)) return;
