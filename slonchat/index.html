@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https:; img-src data: blob: https://static-cdn.jtvnw.net https://cdn.7tv.app https://cdn.betterttv.net https://cdn.frankerfacez.com https://cdn.chatterino.com https://api.chatterino.com https://fourtf.com https://cdn.fourtf.com https://raw.githubusercontent.com; connect-src https://api.ivr.fi https://decapi.me https://7tv.io https://api.7tv.app https://api.betterttv.net https://api.frankerfacez.com https://api.chatterino.com https://fourtf.com wss://irc-ws.chat.twitch.tv wss://events.7tv.io; object-src 'none'; base-uri 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https:; img-src data: blob: https://static-cdn.jtvnw.net https://cdn.7tv.app https://cdn.betterttv.net https://cdn.frankerfacez.com https://cdn.chatterino.com https://api.chatterino.com https://fourtf.com https://cdn.fourtf.com https://raw.githubusercontent.com; connect-src https://api.ivr.fi https://decapi.me https://7tv.io https://api.7tv.app https://api.betterttv.net https://api.frankerfacez.com https://api.chatterino.com https://fourtf.com https://slonchat-stats.slonchat-stats.workers.dev wss://irc-ws.chat.twitch.tv wss://events.7tv.io; object-src 'none'; base-uri 'none';" />
   <title>slonchat — Чат-оверлей для Twitch и OBS</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%23111214'/%3E%3Cg%20transform='translate(10%200)'%20fill='%23fe5920'%3E%3Cpath%20fill-rule='evenodd'%20d='M37.9,48.2%20C33.2,51.3%2031.0,57.3%2032.9,62.5%20C34.4,67.8%2039.8,71.3%2045.1,71.4%20C40.9,72.4%2036.5,71.2%2033.3,68.7%20C29.9,65.8%2028.2,62.1%2028.0,57.9%20C23.3,60.3%2018.6,64.0%2015.4,68.5%20C13.5,70.7%2012.7,73.3%2010.7,75.4%20C9.0,78.0%205.9,77.8%204.0,79.4%20C3.9,82.5%207.9,80.6%209.5,80.5%20C8.3,85.2%207.9,91.0%208.9,96.0%20L18.1,96.0%20C18.0,90.2%2023.1,84.8%2029.1,85.0%20C34.9,84.8%2040.1,90.2%2039.9,96.0%20L49.0,96.0%20C49.2,88.4%2050.3,81.1%2052.8,74.4%20C55.1,67.8%2058.5,61.6%2063.1,55.9%20C67.8,50.2%2071.9,44.2%2074.2,37.5%20C76.7,30.9%2076.5,22.3%2072.9,16.4%20C69.3,10.0%2062.6,5.3%2055.6,4.3%20C48.0,3.1%2040.8,5.3%2035.3,10.2%20C29.7,15.5%2027.0,22.2%2027.5,29.9%20C27.9,37.2%2031.8,43.8%2037.9,48.2%20Z%20M37.8,48.1%20L40.4,41.2%20C35.0,36.6%2033.2,28.6%2036.3,22.4%20C39.2,16.1%2046.2,12.1%2053.2,13.2%20C59.9,14.0%2065.9,20.0%2066.8,26.6%20C67.9,33.7%2063.8,40.7%2057.5,43.6%20C54.6,45.1%2051.0,44.9%2047.6,45.2%20C44.1,45.5%2040.8,46.8%2037.8,48.1%20Z'/%3E%3Ccircle%20cx='43.1'%20cy='29.1'%20r='2.3'/%3E%3Ccircle%20cx='50.9'%20cy='29.1'%20r='2.3'/%3E%3Ccircle%20cx='58.7'%20cy='29.1'%20r='2.3'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1952,6 +1952,34 @@
     const params = new URLSearchParams(location.search);
     const isObsMode = params.get("obs") === "1";
 
+    const STATS_URL = "https://slonchat-stats.slonchat-stats.workers.dev/hit";
+    function reportStat(type, channel) {
+      try {
+        if (type === "visit") {
+          if (sessionStorage.getItem("slonchat_visit_sent")) return;
+          sessionStorage.setItem("slonchat_visit_sent", "1");
+          fetch(STATS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "visit" }),
+            keepalive: true,
+          }).catch(() => {});
+        } else if (type === "obs" && channel) {
+          const k = `slonchat_obs_ping_${channel}`;
+          const last = Number(localStorage.getItem(k) || 0);
+          const now = Date.now();
+          if (now - last < 30 * 60 * 1000) return;
+          localStorage.setItem(k, String(now));
+          fetch(STATS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "obs", channel }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+      } catch {}
+    }
+
     const STORAGE_KEY = "slonchat_preset_v2";
     const LEGACY_STORAGE_KEYS = ["slonchat_preset_v1", "verstchat_preset_v13"];
     const USER_PRESETS_KEY = "slonchat_user_presets_v1";
@@ -3706,7 +3734,7 @@
         for (const rawLine of String(ev.data).split("\r\n")) {
           if (!rawLine) continue;
           if (rawLine.startsWith("PING ")) { ws.send(rawLine.replace("PING", "PONG")); continue; }
-          if (rawLine.includes("JOIN #")) { setStatus(`Подключено: #${ch}`, "#29e08d", `#${ch}`); continue; }
+          if (rawLine.includes("JOIN #")) { setStatus(`Подключено: #${ch}`, "#29e08d", `#${ch}`); if (isObsMode) reportStat("obs", ch); continue; }
           if (rawLine.includes(" CLEARMSG ")) {
             const m = /target-msg-id=([^;\s]+)/.exec(rawLine);
             if (m) { container.querySelector(`[data-msg-id="${escapeAttr(m[1])}"]`)?.remove(); msgHistory = msgHistory.filter((x) => x.id !== m[1]); syncEmptyState(); }
@@ -3993,6 +4021,7 @@
       restoreSavedCustomFont(); applyVisuals(false);
       if (state.channel) connectLiveChannel(); else seedDemo();
     } else {
+      reportStat("visit");
       loadUserPresets();
       renderUserPresets();
       renderCatTabs(); renderThemeGrid(); syncControlsFromState(); bindControls();
