@@ -824,6 +824,24 @@
     .vc-footer { border-top: 1px solid var(--vc-line); padding: 26px 0 34px; color: var(--vc-dim); font-size: 12px; }
     .vc-footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .vc-footer .vc-logo-slot { height: 38px; opacity: 0.94; }
+    .vc-donate-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 16px; border-radius: 10px;
+      background: var(--vc-amber-soft);
+      border: 1px solid var(--vc-amber-line);
+      color: var(--vc-ink);
+      font-family: var(--vc-ui-font); font-size: 13px; font-weight: 700;
+      text-decoration: none;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .vc-donate-btn svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--vc-amber); }
+    .vc-donate-btn:hover {
+      background: rgba(254, 89, 32, 0.22);
+      border-color: var(--vc-amber);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(254, 89, 32, 0.22);
+    }
+    .vc-donate-btn:active { transform: translateY(0); }
 
     /* БРЕНДИРОВАННЫЙ TOAST С МАСКОТОМ (п. 4) */
     .vc-toast {
@@ -1892,6 +1910,12 @@
       <div style="display:flex; align-items:center; gap:14px;">
         <span class="vc-logo-slot js-brand-logo"></span>
       </div>
+      <a class="vc-donate-btn" href="https://dalink.to/verst3ll" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span>На сервер и домен</span>
+      </a>
       <span style="font-family:var(--vc-mono); font-size:11px;">TWITCH · 7TV · BTTV · FFZ · CHATTERINO</span>
     </div>
   </footer>
