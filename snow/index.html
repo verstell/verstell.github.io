@@ -1487,6 +1487,7 @@ function spawnPlow(name, color) {
   speed: 205 * S, s: s,
   wheelPhase: 0, puffTimer: 0, smokeTimer: 0,
   snowLoad: 0, bump: 0, passFloor: null,
+  bladeClumps: [],
   t: 0, alpha: 0, dead: false
  };
  initPlowFloorArray(p);
@@ -1575,6 +1576,67 @@ function updatePlow(p, dt, time) {
 
  const targetLoad = clamp(removed / (22 * S), 0, 1);
  p.snowLoad += (targetLoad - p.snowLoad) * Math.min(1, dt * 8);
+
+ // Анимация наваливания и съезжания снега по изгибу ковша
+ if (!p.bladeClumps) p.bladeClumps = [];
+ const bladePt = (t) => {
+  const mt = 1 - t;
+  // Кривая передней поверхности отвала: от кромки (59, -2) к верху (44, -41)
+  return {
+   x: mt * mt * 59 + 2 * mt * t * 47 + t * t * 44,
+   y: mt * mt * -2 + 2 * mt * t * -18 + t * t * -41
+  };
+ };
+
+ if (removed > 0.2 && p.bladeClumps.length < 18) {
+  const spawnCount = Math.min(3, Math.max(1, Math.round(removed / (18 * S))));
+  for (let k = 0; k < spawnCount; k++) {
+   p.bladeClumps.push({
+    t: Math.random() * 0.14,
+    speed: 0.72 + Math.random() * 0.55 + p.snowLoad * 0.45,
+    size: 3.2 + Math.random() * 3.8 + p.snowLoad * 2.2,
+    drift: (Math.random() - 0.5) * 1.4,
+    phase: Math.random() * Math.PI * 2,
+    sliding: false,
+    ox: 0, oy: 0, vx: 0, vy: 0, alpha: 1
+   });
+  }
+ }
+
+ for (let i = p.bladeClumps.length - 1; i >= 0; i--) {
+  const c = p.bladeClumps[i];
+  if (!c.sliding) {
+   c.t += c.speed * dt * (p.snowLoad > 0.05 ? 1 : 0.65);
+   if (c.t >= 0.86 || (p.snowLoad < 0.04 && c.t > 0.25 && Math.random() < dt * 2.2)) {
+    const bp = bladePt(Math.min(1, c.t));
+    c.sliding = true;
+    c.ox = bp.x + 2.5;
+    c.oy = bp.y - 1.5;
+    c.vx = 18 + Math.random() * 34 + (p.snowLoad > 0.05 ? 14 : -10);
+    c.vy = -18 - Math.random() * 28;
+   }
+  } else {
+   c.ox += c.vx * dt;
+   c.oy += c.vy * dt;
+   c.vy += 125 * dt; // снег съезжает и падает вниз с ковша
+   c.vx *= (1 - Math.min(1, dt * 1.2));
+   c.alpha -= dt * 2.2;
+   if (c.alpha <= 0 || c.oy > 6) {
+    // Превращаем сползший ком в реальные летящие снежинки/крошку в мировых координатах
+    if (c.oy <= 6) {
+     const wx = p.x + p.dir * c.ox * p.s;
+     const wy = p.y + c.oy * p.s;
+     addPuff(
+      wx, Math.min(H - 4, wy),
+      p.dir * (45 + Math.random() * 95) * p.s,
+      (-20 + Math.random() * 45) * p.s,
+      (2.0 + Math.random() * 2.6) * p.s, 'snow'
+     );
+    }
+    p.bladeClumps.splice(i, 1);
+   }
+  }
+ }
 
  p.puffTimer -= dt;
  if (p.puffTimer <= 0 && p.snowLoad > 0.04) {
@@ -1672,6 +1734,44 @@ function drawPlow(p, time) {
  ctx.moveTo(39, 0.2); ctx.quadraticCurveTo(49, -0.2, 59, -2.5);
  ctx.lineTo(60, 0.6); ctx.quadraticCurveTo(49, 2.2, 39.5, 2.6);
  ctx.closePath(); ctx.fill();
+
+ // Живой снег на ковше: тонкий скользящий слой + комья, ползущие вверх и съезжающие с кромки
+ if (p.snowLoad > 0.04) {
+  const sl = p.snowLoad;
+  const wave = Math.sin(time * 14 + p.id) * 1.2;
+  ctx.fillStyle = `rgba(244,250,255,${(0.35 + sl * 0.50).toFixed(2)})`;
+  ctx.beginPath();
+  ctx.moveTo(58.5, -2.5);
+  ctx.quadraticCurveTo(50 + sl * 4 + wave, -16 - sl * 4, 44.5 + sl * 2.2, -32 - sl * 8);
+  ctx.quadraticCurveTo(47.5 + sl * 5.2, -21 - sl * 4 + wave, 60.5 + sl * 4.5, -3);
+  ctx.closePath();
+  ctx.fill();
+ }
+ if (p.bladeClumps && p.bladeClumps.length) {
+  for (let i = 0; i < p.bladeClumps.length; i++) {
+   const c = p.bladeClumps[i];
+   let cx, cy;
+   if (!c.sliding) {
+    const mt = 1 - c.t;
+    cx = mt * mt * 59 + 2 * mt * c.t * 47 + c.t * c.t * 44 + 2.6 + Math.sin(time * 18 + c.phase) * 0.7;
+    cy = mt * mt * -2 + 2 * mt * c.t * -18 + c.t * c.t * -41 - 1.2 + c.drift * 0.6;
+   } else {
+    cx = c.ox;
+    cy = c.oy;
+   }
+   const rad = c.size * (c.sliding ? 0.85 : (0.75 + c.t * 0.45));
+   ctx.globalAlpha = p.alpha * clamp(c.alpha, 0, 1);
+   ctx.fillStyle = 'rgba(205,224,244,0.85)';
+   ctx.beginPath();
+   ctx.ellipse(cx + 0.8, cy + 1.0, rad * 1.15, rad * 0.8, -0.35, 0, Math.PI * 2);
+   ctx.fill();
+   ctx.fillStyle = 'rgba(252,254,255,0.96)';
+   ctx.beginPath();
+   ctx.ellipse(cx, cy, rad, rad * 0.72, -0.35, 0, Math.PI * 2);
+   ctx.fill();
+  }
+  ctx.globalAlpha = p.alpha;
+ }
  ctx.restore();
 
  ctx.lineCap = 'round';
