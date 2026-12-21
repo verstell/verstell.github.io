@@ -1298,7 +1298,7 @@
               </svg>
 
               <div class="crt-overlay-fx"></div>
-              <iframe src="./snow/?demo=1&bg=0&garland=multi&tree=right&v=2" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
+              <iframe src="./snow/?demo=1&bg=0&garland=multi&tree=right&v=3" title="Живая демонстрация оверлея Snow" scrolling="no"></iframe>
             </div>
           </div>
         </div>
@@ -1588,6 +1588,10 @@
           <summary><span>КУЛДАУНЫ КОМАНД (СЕК)</span></summary>
           <div class="cd-grid">
             <div class="cd-field">
+              <label for="cd-global">Общий (все команды)</label>
+              <input id="cd-global" type="number" min="0" max="3600" step="0.5" value="1.5">
+            </div>
+            <div class="cd-field">
               <label for="cd-user">!снег (зритель)</label>
               <input id="cd-user" type="number" min="0" max="3600" value="90">
             </div>
@@ -1857,6 +1861,7 @@
   const valGarland = document.getElementById('val-garland');
   const valTree = document.getElementById('val-tree');
 
+  const cdGlobal = document.getElementById('cd-global');
   const cdUser = document.getElementById('cd-user');
   const cdPlow = document.getElementById('cd-plow');
   const cdBlizzard = document.getElementById('cd-blizzard');
@@ -1883,6 +1888,7 @@
       tree: treeVal !== '0',
       treeSide: treeVal === 'left' ? 'left' : 'right',
       treeScale: Number(optTreeScale.value),
+      globalCooldown: Number(cdGlobal.value),
       userCooldown: Number(cdUser.value),
       plowCooldown: Number(cdPlow.value),
       blizzardCooldown: Number(cdBlizzard.value),
@@ -1911,6 +1917,7 @@
         p.set('tree', treeVal);
         if (Number(optTreeScale.value) !== 1) p.set('treescale', optTreeScale.value);
       }
+      if (Number(cdGlobal.value) !== 1.5) p.set('cd_global', cdGlobal.value);
       if (Number(cdUser.value) !== 90) p.set('cd_user', cdUser.value);
       if (Number(cdPlow.value) !== 35) p.set('cd_plow', cdPlow.value);
       if (Number(cdBlizzard.value) !== 60) p.set('cd_blizzard', cdBlizzard.value);
@@ -1949,7 +1956,7 @@
     });
   });
 
-  [chan, optFill, optAmount, optTreeScale, cdUser, cdPlow, cdBlizzard, cdSnowman, cdSnowmobile, cdSnowball, cdFirework].forEach(el => {
+  [chan, optFill, optAmount, optTreeScale, cdGlobal, cdUser, cdPlow, cdBlizzard, cdSnowman, cdSnowmobile, cdSnowball, cdFirework].forEach(el => {
     if (el) el.addEventListener('input', build);
   });
 

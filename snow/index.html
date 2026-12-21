@@ -1532,22 +1532,23 @@ function plowCarve(p, dt) {
  }
 
  if (removedSum > 0.2) {
-  const wavePush = removedSum * 0.28;
-  const tipCol = Math.round(xTip / RES);
-  const spread = 8;
-  const w = getDepositKernel(spread);
-  const waveCenter = tipCol + p.dir * 5;
-  for (let k = -spread; k <= spread; k++) {
-   const i = waveCenter + k;
-   if (i < 0 || i >= cols) continue;
-   const fl = p.passFloor[i] >= 0 ? p.passFloor[i] : Math.max(0, height[i] - maxCut);
-   const cap = Math.min(maxD, fl + maxCut * 1.15);
-   const add = wavePush * w[k + spread];
-   if (height[i] < cap) height[i] = Math.min(cap, height[i] + add);
+  // Просто разлетание снега в стороны от отвала вместо "примагничивания" волны впереди машины
+  const sprayCount = Math.min(4, Math.max(1, Math.round(removedSum / (14 * S))));
+  const bx = p.x + p.dir * 46 * p.s;
+  const by = p.y - (8 + Math.random() * 14) * p.s;
+  for (let k = 0; k < sprayCount; k++) {
+   addPuff(
+    bx + (Math.random() * 10 - 5) * p.s,
+    Math.min(H - 4, by + (Math.random() * 8 - 4) * p.s),
+    p.dir * (85 + Math.random() * 170) * p.s,
+    (-95 - Math.random() * 165) * p.s,
+    (2.4 + Math.random() * 4.2) * p.s,
+    k % 2 === 0 ? 'chunk' : 'snow'
+   );
   }
  }
 
- relax(cMin - 10, cMax + 16, 3);
+ relax(cMin - 10, cMax + 10, 2);
  return removedSum;
 }
 
@@ -4251,6 +4252,7 @@ window.addEventListener('message', (ev) => {
   if (Number.isFinite(data.treeScale)) CONFIG.decor.treeScale = clamp(data.treeScale, 0.5, 2.2);
   if (Number.isFinite(data.maxFillPercent)) CONFIG.maxFillPercent = clamp(data.maxFillPercent, 5, 100);
   if (Number.isFinite(data.snowAmount)) CONFIG.snowAmount = clamp(data.snowAmount, 0.1, 5.0);
+  if (Number.isFinite(data.globalCooldown)) CONFIG.twitch.globalCooldown = clamp(data.globalCooldown, 0, 3600);
   if (Number.isFinite(data.userCooldown)) CONFIG.twitch.userCooldown = clamp(data.userCooldown, 0, 3600);
   if (Number.isFinite(data.plowCooldown)) CONFIG.twitch.plowCooldown = clamp(data.plowCooldown, 0, 3600);
   if (Number.isFinite(data.blizzardCooldown)) CONFIG.twitch.blizzardCooldown = clamp(data.blizzardCooldown, 0, 3600);
