@@ -276,6 +276,38 @@
     box-shadow: 0 0 8px var(--amber);
   }
 
+  /* Кликабельный картридж во 2-м слоте */
+  a.cart-link {
+    text-decoration: none;
+    border-color: rgba(82, 199, 255, 0.85);
+    transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+  }
+  a.cart-link:hover {
+    filter: brightness(1.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 0 18px rgba(82, 199, 255, 0.35),
+      0 2px 8px rgba(0, 0, 0, 0.7);
+  }
+  a.cart-link:active { transform: translateY(1px) scale(0.99); }
+  a.cart-link .cart-top-bar .st { color: var(--cyan); }
+  a.cart-link .cart-bottom-led { color: var(--cyan); }
+  a.cart-link .cart-bottom-led::before {
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .slot-socket.glowing-cyan {
+    border-color: rgba(82, 199, 255, 0.55);
+    box-shadow:
+      inset 0 0 16px rgba(82, 199, 255, 0.22),
+      0 0 22px rgba(82, 199, 255, 0.18);
+  }
+  .slot-caption.cyan {
+    color: var(--cyan);
+    text-shadow: 0 0 10px rgba(82, 199, 255, 0.35);
+  }
+
   /* Слот 2: Пластиковый картридж в разработке */
   .cart-dev-shell {
     flex: 1;
@@ -1199,19 +1231,27 @@
 
       <!-- Слот 2 -->
       <div class="slot-unit">
-        <div class="slot-caption">[SLOT 02]</div>
-        <div class="slot-socket">
-          <div class="cart-dev-shell">
-            <div class="cart-dev-header">
-              <span>VER-02 // IN DEV</span>
-              <span class="ready-pill">READY SOON</span>
+        <div class="slot-caption cyan">CARTRIDGE 2 [SLONCHAT]</div>
+        <div class="slot-socket glowing-cyan">
+          <a class="cart-engaged cart-link" href="https://verstell.github.io/slonchat/" target="_blank" rel="noopener" title="Открыть SLONCHAT">
+            <div class="cart-top-bar">
+              <span>VER-02 // SLONCHAT</span>
+              <span class="st">[OPEN ↗]</span>
             </div>
-            <div class="cart-mold-ribs">
-              <div class="rib-side"></div>
-              <div class="gold-pins"></div>
-              <div class="rib-side"></div>
+            <div class="cart-sticker" aria-hidden="true">
+              <svg viewBox="0 0 220 36" preserveAspectRatio="none">
+                <rect width="220" height="36" fill="#0c1826"/>
+                <rect x="18" y="6" width="68" height="16" rx="2" fill="#18324a" stroke="#52c7ff" stroke-width="1"/>
+                <rect x="26" y="11" width="32" height="2" fill="#52c7ff"/>
+                <rect x="26" y="16" width="48" height="2" fill="#9fdcff"/>
+                <rect x="108" y="13" width="90" height="16" rx="2" fill="#1b2638" stroke="#ff9d3b" stroke-width="1"/>
+                <rect x="118" y="18" width="42" height="2" fill="#ff9d3b"/>
+                <rect x="118" y="23" width="64" height="2" fill="#ffe1b8"/>
+                <circle cx="96" cy="14" r="2.2" fill="#38e599"/>
+              </svg>
             </div>
-          </div>
+            <div class="cart-bottom-led">LAUNCH SITE</div>
+          </a>
         </div>
       </div>
 
@@ -1219,8 +1259,16 @@
       <div class="slot-unit">
         <div class="slot-caption">[SLOT 03]</div>
         <div class="slot-socket">
-          <div class="slot-shutter">
-            <span>VER-03 // SLOT RESERVED</span>
+          <div class="cart-dev-shell">
+            <div class="cart-dev-header">
+              <span>VER-03 // IN DEV</span>
+              <span class="ready-pill">READY SOON</span>
+            </div>
+            <div class="cart-mold-ribs">
+              <div class="rib-side"></div>
+              <div class="gold-pins"></div>
+              <div class="rib-side"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1840,8 +1888,8 @@
     });
   });
 
-  // Кнопка Telegram-канала: тот же «щелчок» клавиши, затем переход по ссылке
-  document.querySelectorAll('.tg-btn').forEach(a => {
+  // Кнопка Telegram-канала и кликабельные картриджи: тот же «щелчок» клавиши, затем переход по ссылке
+  document.querySelectorAll('.tg-btn, .cart-link').forEach(a => {
     a.addEventListener('click', playKeySound);
   });
 
