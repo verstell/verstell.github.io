@@ -1672,22 +1672,6 @@ function drawPlow(p, time) {
  ctx.moveTo(39, 0.2); ctx.quadraticCurveTo(49, -0.2, 59, -2.5);
  ctx.lineTo(60, 0.6); ctx.quadraticCurveTo(49, 2.2, 39.5, 2.6);
  ctx.closePath(); ctx.fill();
-
- if (p.snowLoad > 0.05) {
-  const sl = p.snowLoad;
-  const wob = Math.sin(time * 16 + p.id) * 1.4;
-  ctx.fillStyle = 'rgba(250,253,255,0.95)';
-  ctx.beginPath();
-  ctx.moveTo(58, -1);
-  ctx.quadraticCurveTo(66 + sl * 9, -11 - sl * 15 + wob, 53 + sl * 4, -23 - sl * 15);
-  ctx.quadraticCurveTo(45, -14 - sl * 8, 46, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = 'rgba(204,221,240,0.65)';
-  ctx.beginPath();
-  ctx.ellipse(54 + sl * 3, -6 - sl * 6, 5 + sl * 4, 4 + sl * 5, -0.3, 0, Math.PI * 2);
-  ctx.fill();
- }
  ctx.restore();
 
  ctx.lineCap = 'round';
