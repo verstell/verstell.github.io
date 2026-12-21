@@ -973,6 +973,133 @@
     white-space: nowrap;
   }
 
+  /* Панель тонких настроек оверлея */
+  .settings-grid {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 12px 14px;
+    border: 1px solid #282d38;
+    border-radius: 6px;
+    background: #14171d;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .setting-item.full { grid-column: 1 / -1; }
+  .setting-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .setting-label b {
+    color: var(--amber);
+    font-weight: 400;
+  }
+  .setting-range {
+    width: 100%;
+    accent-color: var(--amber);
+    cursor: pointer;
+    height: 18px;
+    margin: 0;
+  }
+  .seg-group {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .seg-btn {
+    flex: 1 1 auto;
+    appearance: none;
+    background: #0d0f14;
+    border: 1px solid #2a303c;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--ink); border-color: #464f63; }
+  .seg-btn.active {
+    color: #160a02;
+    background: linear-gradient(180deg, #ffaa44 0%, #f07218 100%);
+    border-color: #ff9d3b;
+    font-weight: 700;
+  }
+  .cd-details {
+    margin-top: 10px;
+    border: 1px solid #282d38;
+    border-radius: 6px;
+    background: #14171d;
+    overflow: hidden;
+  }
+  .cd-details summary {
+    padding: 9px 14px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+  .cd-details summary::-webkit-details-marker { display: none; }
+  .cd-details summary::after {
+    content: "[+]";
+    color: var(--amber);
+    font-size: 11px;
+  }
+  .cd-details[open] summary::after { content: "[-]"; }
+  .cd-details[open] summary { border-bottom: 1px solid #222631; }
+  .cd-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 10px;
+    padding: 10px 14px 12px;
+  }
+  .cd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cd-field label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .cd-field input {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 1px solid #2d3340;
+    background: var(--recess);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .cd-field input:focus {
+    outline: none;
+    border-color: var(--amber);
+  }
+  @media (max-width: 640px) {
+    .settings-grid { grid-template-columns: 1fr; }
+    .cd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   .footnote {
     margin: 10px 0 0;
     font-size: 12px;
@@ -1223,7 +1350,7 @@
                   <span class="cd-stripe"></span>
                 </button>
               </div>
-              <span class="btn-cd">45s CD</span>
+              <span class="btn-cd" id="cd-label-plow">35s CD</span>
             </div>
 
             <!-- Кнопка 3: !снегопад -->
@@ -1295,6 +1422,49 @@
                 </button>
               </div>
               <span class="btn-cd">25s CD</span>
+            </div>
+
+            <!-- Кнопка 6: !снежок -->
+            <div class="btn-unit">
+              <span class="btn-cmd">!снежок</span>
+              <div class="key-socket glow-frost">
+                <button class="hw-key frost" type="button" data-cmd="!снежок" data-cd="1500" data-msg="Зритель кинул снежок">
+                  <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                    <rect x="8" y="6" width="8" height="2" fill="#142230"/>
+                    <rect x="6" y="8" width="12" height="8" fill="#142230"/>
+                    <rect x="8" y="16" width="8" height="2" fill="#142230"/>
+                    <rect x="8" y="8" width="8" height="8" fill="#eef7ff"/>
+                    <rect x="9" y="9" width="3" height="3" fill="#ffffff"/>
+                    <rect x="12" y="13" width="3" height="2" fill="#b7d8f5"/>
+                  </svg>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd" id="cd-label-snowball">3s CD</span>
+            </div>
+
+            <!-- Кнопка 7: !салют -->
+            <div class="btn-unit">
+              <span class="btn-cmd">!салют</span>
+              <div class="key-socket glow-warm">
+                <button class="hw-key warm" type="button" data-cmd="!салют" data-cd="3500" data-msg="Запуск праздничного салюта (1..5)">
+                  <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+                    <rect x="11" y="3" width="2" height="4" fill="#231206"/>
+                    <rect x="11" y="11" width="2" height="4" fill="#231206"/>
+                    <rect x="5" y="8" width="4" height="2" fill="#231206"/>
+                    <rect x="15" y="8" width="4" height="2" fill="#231206"/>
+                    <rect x="7" y="4" width="2" height="2" fill="#ffe6a3"/>
+                    <rect x="15" y="4" width="2" height="2" fill="#ffe6a3"/>
+                    <rect x="7" y="12" width="2" height="2" fill="#ffe6a3"/>
+                    <rect x="15" y="12" width="2" height="2" fill="#ffe6a3"/>
+                    <rect x="10" y="7" width="4" height="4" fill="#fff5cc"/>
+                    <rect x="9" y="16" width="6" height="5" fill="#231206"/>
+                    <rect x="10" y="17" width="4" height="3" fill="#ff5a4f"/>
+                  </svg>
+                  <span class="cd-stripe"></span>
+                </button>
+              </div>
+              <span class="btn-cd" id="cd-label-firework">20s CD</span>
             </div>
           </div>
 
@@ -1381,6 +1551,72 @@
         <div class="res-callout">
           В свойствах источника в OBS укажи разрешение под свой экран (<code>1920×1080</code>, <code>2560×1440</code> или своё) — оверлей подстроится сам. Фон уже прозрачный, хромакей не нужен.
         </div>
+
+        <div class="settings-grid" aria-label="Настройки оверлея">
+          <div class="setting-item">
+            <div class="setting-label"><span>ЗАСЫПАНИЕ ЭКРАНА</span><b id="val-fill">35%</b></div>
+            <input id="opt-fill" class="setting-range" type="range" min="5" max="100" step="1" value="35">
+          </div>
+          <div class="setting-item">
+            <div class="setting-label"><span>МНОЖИТЕЛЬ СНЕГА</span><b id="val-amount">1.0×</b></div>
+            <input id="opt-amount" class="setting-range" type="range" min="0.1" max="5" step="0.1" value="1">
+          </div>
+          <div class="setting-item full">
+            <div class="setting-label"><span>ГИРЛЯНДА СВЕРХУ (3 ВИДА)</span><b id="val-garland">выкл</b></div>
+            <div class="seg-group" id="opt-garland">
+              <button class="seg-btn active" type="button" data-val="0">Выкл</button>
+              <button class="seg-btn" type="button" data-val="multi">Разноцветная</button>
+              <button class="seg-btn" type="button" data-val="warm">Тёплая</button>
+              <button class="seg-btn" type="button" data-val="ice">Ледяная</button>
+            </div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-label"><span>НОВОГОДНЯЯ ЁЛКА</span><b id="val-tree">выкл</b></div>
+            <div class="seg-group" id="opt-tree">
+              <button class="seg-btn active" type="button" data-val="0">Выкл</button>
+              <button class="seg-btn" type="button" data-val="left">Слева</button>
+              <button class="seg-btn" type="button" data-val="right">Справа</button>
+            </div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-label"><span>РАЗМЕР ЁЛКИ</span><b id="val-treescale">1.0×</b></div>
+            <input id="opt-treescale" class="setting-range" type="range" min="0.5" max="2.2" step="0.1" value="1">
+          </div>
+        </div>
+
+        <details class="cd-details">
+          <summary><span>КУЛДАУНЫ КОМАНД (СЕК)</span></summary>
+          <div class="cd-grid">
+            <div class="cd-field">
+              <label for="cd-user">!снег (зритель)</label>
+              <input id="cd-user" type="number" min="0" max="3600" value="90">
+            </div>
+            <div class="cd-field">
+              <label for="cd-plow">!почистить</label>
+              <input id="cd-plow" type="number" min="0" max="3600" value="35">
+            </div>
+            <div class="cd-field">
+              <label for="cd-blizzard">!снегопад</label>
+              <input id="cd-blizzard" type="number" min="0" max="3600" value="60">
+            </div>
+            <div class="cd-field">
+              <label for="cd-snowman">!снеговик</label>
+              <input id="cd-snowman" type="number" min="0" max="3600" value="20">
+            </div>
+            <div class="cd-field">
+              <label for="cd-snowmobile">!снегоход</label>
+              <input id="cd-snowmobile" type="number" min="0" max="3600" value="25">
+            </div>
+            <div class="cd-field">
+              <label for="cd-snowball">!снежок</label>
+              <input id="cd-snowball" type="number" min="0" max="3600" value="3">
+            </div>
+            <div class="cd-field">
+              <label for="cd-firework">!салют</label>
+              <input id="cd-firework" type="number" min="0" max="3600" value="20">
+            </div>
+          </div>
+        </details>
       </div>
 
       <!-- 02 // ТАБЛИЦА КОМАНД И КУЛДАУНЫ -->
@@ -1400,8 +1636,8 @@
               </tr>
               <tr>
                 <td class="col-cmd"><code>!почистить</code><span>(!plow)</span></td>
-                <td class="col-desc">Приезжает снегоуборочная машина и убирает весь снег разом</td>
-                <td class="col-cd">45с канал</td>
+                <td class="col-desc">Приезжает снегоуборочная машина и убирает слой снега (глубокий сугроб — за несколько проездов)</td>
+                <td class="col-cd">35с канал</td>
               </tr>
               <tr>
                 <td class="col-cmd"><code>!снегопад</code><span>(!blizzard)</span></td>
@@ -1417,6 +1653,16 @@
                 <td class="col-cmd"><code>!снегоход</code><span>(!snowmobile)</span></td>
                 <td class="col-desc">Зритель мчит на снегоходе: прыгает с бугров и сбивает людей, но разбивается, врезавшись в снегоуборщик</td>
                 <td class="col-cd">25с канал / 90с зритель</td>
+              </tr>
+              <tr>
+                <td class="col-cmd"><code>!снежок</code><span>(!snowball)</span></td>
+                <td class="col-desc">Зритель кидает снежок по параболе</td>
+                <td class="col-cd">3с канал</td>
+              </tr>
+              <tr>
+                <td class="col-cmd"><code>!салют</code><span>(!fireworks)</span></td>
+                <td class="col-desc">Человечек ставит коробку с салютом (5 вариаций; можно писать <code>!салют 1..5</code>)</td>
+                <td class="col-cd">20с канал</td>
               </tr>
             </tbody>
           </table>
@@ -1595,17 +1841,84 @@
     a.addEventListener('click', playKeySound);
   });
 
-  // 4. Генератор ссылки на оверлей
+  // 4. Генератор ссылки на оверлей и живое обновление демо
   const chan = document.getElementById('chan');
   const out = document.getElementById('linkout');
   const cp = document.getElementById('copylink');
   const cpLabel = document.getElementById('copy-label');
   const base = new URL('snow/', location.href).href;
 
+  const optFill = document.getElementById('opt-fill');
+  const valFill = document.getElementById('val-fill');
+  const optAmount = document.getElementById('opt-amount');
+  const valAmount = document.getElementById('val-amount');
+  const optTreeScale = document.getElementById('opt-treescale');
+  const valTreeScale = document.getElementById('val-treescale');
+  const valGarland = document.getElementById('val-garland');
+  const valTree = document.getElementById('val-tree');
+
+  const cdUser = document.getElementById('cd-user');
+  const cdPlow = document.getElementById('cd-plow');
+  const cdBlizzard = document.getElementById('cd-blizzard');
+  const cdSnowman = document.getElementById('cd-snowman');
+  const cdSnowmobile = document.getElementById('cd-snowmobile');
+  const cdSnowball = document.getElementById('cd-snowball');
+  const cdFirework = document.getElementById('cd-firework');
+
+  let garlandVal = '0';
+  let treeVal = '0';
+
+  const GARLAND_NAMES = { '0': 'выкл', multi: 'разноцветная', warm: 'тёплая', ice: 'ледяная' };
+  const TREE_NAMES = { '0': 'выкл', left: 'слева', right: 'справа' };
+
+  const syncDemo = () => {
+    const demoFrame = document.querySelector('.crt-glass iframe');
+    if (!demoFrame || !demoFrame.contentWindow) return;
+    demoFrame.contentWindow.postMessage({
+      type: 'snow-settings',
+      maxFillPercent: Number(optFill.value),
+      snowAmount: Number(optAmount.value),
+      garland: garlandVal !== '0',
+      garlandStyle: garlandVal !== '0' ? garlandVal : 'multi',
+      tree: treeVal !== '0',
+      treeSide: treeVal === 'left' ? 'left' : 'right',
+      treeScale: Number(optTreeScale.value),
+      userCooldown: Number(cdUser.value),
+      plowCooldown: Number(cdPlow.value),
+      blizzardCooldown: Number(cdBlizzard.value),
+      snowmanCooldown: Number(cdSnowman.value),
+      snowmobileCooldown: Number(cdSnowmobile.value),
+      snowballCooldown: Number(cdSnowball.value),
+      fireworkCooldown: Number(cdFirework.value)
+    }, '*');
+  };
+
   const build = () => {
+    valFill.textContent = optFill.value + '%';
+    valAmount.textContent = Number(optAmount.value).toFixed(1) + '×';
+    valTreeScale.textContent = Number(optTreeScale.value).toFixed(1) + '×';
+    valGarland.textContent = GARLAND_NAMES[garlandVal] || garlandVal;
+    valTree.textContent = TREE_NAMES[treeVal] || treeVal;
+
     const v = (chan.value || '').trim().replace(/^[#@]+/, '');
     if (v) {
-      out.textContent = base + '?channel=' + encodeURIComponent(v);
+      const p = new URLSearchParams();
+      p.set('channel', v);
+      if (Number(optFill.value) !== 35) p.set('fill', optFill.value);
+      if (Number(optAmount.value) !== 1) p.set('amount', optAmount.value);
+      if (garlandVal !== '0') p.set('garland', garlandVal);
+      if (treeVal !== '0') {
+        p.set('tree', treeVal);
+        if (Number(optTreeScale.value) !== 1) p.set('treescale', optTreeScale.value);
+      }
+      if (Number(cdUser.value) !== 90) p.set('cd_user', cdUser.value);
+      if (Number(cdPlow.value) !== 35) p.set('cd_plow', cdPlow.value);
+      if (Number(cdBlizzard.value) !== 60) p.set('cd_blizzard', cdBlizzard.value);
+      if (Number(cdSnowman.value) !== 20) p.set('cd_snowman', cdSnowman.value);
+      if (Number(cdSnowmobile.value) !== 25) p.set('cd_snowmobile', cdSnowmobile.value);
+      if (Number(cdSnowball.value) !== 3) p.set('cd_snowball', cdSnowball.value);
+      if (Number(cdFirework.value) !== 20) p.set('cd_firework', cdFirework.value);
+      out.textContent = base + '?' + p.toString();
       out.classList.remove('empty');
       cp.disabled = false;
     } else {
@@ -1613,8 +1926,35 @@
       out.classList.add('empty');
       cp.disabled = true;
     }
+    syncDemo();
   };
-  chan.addEventListener('input', build);
+
+  document.querySelectorAll('#opt-garland .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#opt-garland .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      garlandVal = btn.dataset.val;
+      playKeySound();
+      build();
+    });
+  });
+
+  document.querySelectorAll('#opt-tree .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#opt-tree .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      treeVal = btn.dataset.val;
+      playKeySound();
+      build();
+    });
+  });
+
+  [chan, optFill, optAmount, optTreeScale, cdUser, cdPlow, cdBlizzard, cdSnowman, cdSnowmobile, cdSnowball, cdFirework].forEach(el => {
+    if (el) el.addEventListener('input', build);
+  });
+
+  const demoFrameEl = document.querySelector('.crt-glass iframe');
+  if (demoFrameEl) demoFrameEl.addEventListener('load', syncDemo);
   build();
 
   cp.addEventListener('click', async () => {
