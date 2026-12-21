@@ -84,9 +84,6 @@
       width: 100% !important; height: 100% !important; border: 0 !important;
       border-radius: 12px !important; overflow: hidden !important; background: transparent !important;
     }
-    body.obs-mode[data-custom-w="1"] .vc-stage-viewport { width: var(--chat-w) !important; max-width: 100vw !important; }
-    body.obs-mode[data-custom-h="1"] .vc-stage-viewport { height: var(--chat-h) !important; max-height: 100vh !important; }
-    body:not(.obs-mode)[data-custom-w="1"] .vc-stage-viewport { width: 100%; max-width: var(--chat-w); margin: 0 auto; }
 
     /* OBS STARTUP SPLASH LOGO */
     .vc-obs-splash {
@@ -878,6 +875,18 @@
     .vc-chat[data-font-override="1"] .vhs-stamp,
     .vc-chat[data-font-override="1"] .msg-body,
     .vc-chat[data-font-override="1"] .user-block { font-family: var(--font-family) !important; }
+    .vc-chat[data-font-weight-override="1"] .chat-line,
+    .vc-chat[data-font-weight-override="1"] .win-bar,
+    .vc-chat[data-font-weight-override="1"] .vhs-stamp,
+    .vc-chat[data-font-weight-override="1"] .msg-body,
+    .vc-chat[data-font-weight-override="1"] .user-block,
+    .vc-chat[data-font-weight-override="1"] .username { font-weight: var(--font-weight) !important; }
+    .vc-chat[data-font-style="italic"] .chat-line,
+    .vc-chat[data-font-style="italic"] .win-bar,
+    .vc-chat[data-font-style="italic"] .vhs-stamp,
+    .vc-chat[data-font-style="italic"] .msg-body,
+    .vc-chat[data-font-style="italic"] .user-block,
+    .vc-chat[data-font-style="italic"] .username { font-style: italic !important; }
 
     .chat-line {
       position: relative; flex-shrink: 0; width: fit-content; max-width: 100%;
@@ -1462,6 +1471,27 @@
                       </div>
                     </div>
 
+                    <div class="vc-row">
+                      <div class="vc-field">
+                        <label for="fontWeight">Жирность шрифта</label>
+                        <select class="vc-select" id="fontWeight">
+                          <option value="auto">От стиля</option>
+                          <option value="400">Обычный (400)</option>
+                          <option value="500">Средний (500)</option>
+                          <option value="600">Полужирный (600)</option>
+                          <option value="700">Жирный / Bold (700)</option>
+                          <option value="800">Экстра-жирный (800)</option>
+                        </select>
+                      </div>
+                      <div class="vc-field">
+                        <label for="fontStyle">Стиль шрифта</label>
+                        <select class="vc-select" id="fontStyle">
+                          <option value="normal">Обычный</option>
+                          <option value="italic">Курсив (Italic)</option>
+                        </select>
+                      </div>
+                    </div>
+
                     <div class="vc-group">
                       <div class="vc-group-label"><span>Свой шрифт по ссылке (HTTPS)</span><strong id="customFontStatus">стандартный</strong></div>
                       <div class="vc-inline-flex">
@@ -1559,16 +1589,6 @@
                       <div class="vc-field">
                         <label for="maxMessages">Максимум сообщений</label>
                         <input class="vc-input" id="maxMessages" type="number" min="5" max="150" value="40" />
-                      </div>
-                    </div>
-                    <div class="vc-row">
-                      <div class="vc-field">
-                        <label for="chatWidth">Ширина чата (px)</label>
-                        <input class="vc-input" id="chatWidth" type="number" min="0" max="1920" step="10" placeholder="авто (400–1920)" />
-                      </div>
-                      <div class="vc-field">
-                        <label for="chatHeight">Высота чата (px)</label>
-                        <input class="vc-input" id="chatHeight" type="number" min="0" max="1920" step="10" placeholder="авто (400–1920)" />
                       </div>
                     </div>
                   </div>
@@ -2023,10 +2043,10 @@
     const LEGACY_USER_PRESETS_KEY = "verstchat_user_presets_v1";
 
     const PRESET_KEYS = [
-      "theme", "font", "fontUrl", "size", "emoteSize", "badgeSize",
+      "theme", "font", "fontWeight", "fontStyle", "fontUrl", "size", "emoteSize", "badgeSize",
       "msgGap", "lineHeight", "bgOpacity", "chatBg", "chatBgOpacity",
       "accent", "stroke", "strokeColor", "shadow", "anim", "animSpeed",
-      "flow", "fade", "maxMessages", "chatWidth", "chatHeight", "use7tv", "use7tvCosmetics",
+      "flow", "fade", "maxMessages", "use7tv", "use7tvCosmetics",
       "use7tvLive", "specialEvents", "useBttv", "useFfz", "useChatterino",
       "replies", "hideBadges", "hideBots", "hideCommands", "caps", "extraBots", "customCss",
     ];
@@ -2097,13 +2117,15 @@
     const VALID_CHAT_BGS = new Set(["black", "white", "transparent"]);
     const VALID_STROKES = new Set(["off", "thin", "medium", "thick"]);
     const VALID_SHADOWS = new Set(["off", "small", "medium", "large", "glow"]);
+    const VALID_FONT_WEIGHTS = new Set(["auto", "400", "500", "600", "700", "800"]);
+    const VALID_FONT_STYLES = new Set(["normal", "italic"]);
 
     const DEFAULTS = {
-      mode: "demo", channel: "", theme: "slonchat", font: "auto", fontUrl: "",
+      mode: "demo", channel: "", theme: "slonchat", font: "auto", fontWeight: "auto", fontStyle: "normal", fontUrl: "",
       size: 18, emoteSize: 1.5, badgeSize: 1.0, msgGap: 8, lineHeight: 1.38,
       bgOpacity: 0.86, chatBg: "transparent", chatBgOpacity: 0.65,
       accent: "#fe5920", stroke: "off", strokeColor: "#000000", shadow: "medium",
-      anim: "slide-up", animSpeed: 0.36, flow: "bottom", fade: 0, maxMessages: 40, chatWidth: 0, chatHeight: 0,
+      anim: "slide-up", animSpeed: 0.36, flow: "bottom", fade: 0, maxMessages: 40,
       use7tv: true, use7tvCosmetics: true, use7tvLive: true, specialEvents: true,
       useBttv: true, useFfz: true, useChatterino: true, replies: true, hideBadges: false,
       hideBots: true, hideCommands: false, caps: false, autoDemo: true, extraBots: "", customCss: "",
@@ -2195,6 +2217,8 @@
       if (typeof raw.channel === "string") target.channel = sanitizeChannel(raw.channel);
       if (typeof raw.theme === "string" && VALID_THEME_IDS.has(raw.theme)) target.theme = raw.theme;
       if (typeof raw.font === "string") target.font = sanitizeFontName(raw.font);
+      if (raw.fontWeight !== undefined && VALID_FONT_WEIGHTS.has(String(raw.fontWeight))) target.fontWeight = String(raw.fontWeight);
+      if (typeof raw.fontStyle === "string" && VALID_FONT_STYLES.has(raw.fontStyle)) target.fontStyle = raw.fontStyle;
       if (typeof raw.fontUrl === "string") {
         const parsedFont = parseSafeFontUrl(raw.fontUrl);
         target.fontUrl = parsedFont.ok ? parsedFont.href : "";
@@ -2216,14 +2240,6 @@
       if (raw.flow === "top" || raw.flow === "bottom") target.flow = raw.flow;
       if (raw.fade !== undefined) target.fade = clamp(raw.fade, 0, 300, DEFAULTS.fade);
       if (raw.maxMessages !== undefined) target.maxMessages = clamp(raw.maxMessages, 5, 150, DEFAULTS.maxMessages);
-      if (raw.chatWidth !== undefined) {
-        const w = Number(raw.chatWidth);
-        target.chatWidth = !w || w <= 0 ? 0 : clamp(Math.round(w), 400, 1920, 0);
-      }
-      if (raw.chatHeight !== undefined) {
-        const h = Number(raw.chatHeight);
-        target.chatHeight = !h || h <= 0 ? 0 : clamp(Math.round(h), 400, 1920, 0);
-      }
       for (const bk of ["use7tv", "use7tvCosmetics", "use7tvLive", "specialEvents", "useBttv", "useFfz", "useChatterino", "replies", "hideBadges", "hideBots", "hideCommands", "caps", "autoDemo"]) {
         if (typeof raw[bk] === "boolean") target[bk] = raw[bk];
       }
@@ -2314,6 +2330,8 @@
       if (sp.has("channel")) candidate.channel = sp.get("channel");
       if (sp.has("theme")) candidate.theme = sp.get("theme");
       if (sp.has("font")) candidate.font = sp.get("font");
+      if (sp.has("fontWeight")) candidate.fontWeight = sp.get("fontWeight");
+      if (sp.has("fontStyle")) candidate.fontStyle = sp.get("fontStyle");
       if (sp.has("fontUrl")) candidate.fontUrl = sp.get("fontUrl");
       if (sp.has("size")) candidate.size = sp.get("size");
       if (sp.has("emoteSize")) candidate.emoteSize = sp.get("emoteSize");
@@ -2326,8 +2344,6 @@
       if (sp.has("animSpeed")) candidate.animSpeed = sp.get("animSpeed");
       if (sp.has("fade")) candidate.fade = sp.get("fade");
       if (sp.has("maxMessages")) candidate.maxMessages = sp.get("maxMessages");
-      if (sp.has("w")) candidate.chatWidth = sp.get("w");
-      if (sp.has("h")) candidate.chatHeight = sp.get("h");
       if (sp.has("anim")) candidate.anim = sp.get("anim");
       if (sp.has("accent")) candidate.accent = sp.get("accent");
       if (sp.has("stroke")) candidate.stroke = sp.get("stroke");
@@ -2973,6 +2989,8 @@
       p.set("obs", "1");
       if (state.channel) p.set("channel", state.channel);
       p.set("theme", state.theme); p.set("font", state.font);
+      if (state.fontWeight !== "auto") p.set("fontWeight", state.fontWeight);
+      if (state.fontStyle !== "normal") p.set("fontStyle", state.fontStyle);
       if (state.fontUrl.trim()) p.set("fontUrl", state.fontUrl.trim());
       p.set("size", String(state.size)); p.set("emoteSize", String(state.emoteSize)); p.set("badgeSize", String(state.badgeSize));
       p.set("msgGap", String(state.msgGap)); p.set("lineHeight", String(state.lineHeight));
@@ -2981,8 +2999,6 @@
       if (state.stroke !== "off" || state.strokeColor !== "#000000") p.set("strokeColor", state.strokeColor);
       p.set("shadow", state.shadow); p.set("anim", state.anim); p.set("animSpeed", String(state.animSpeed));
       p.set("flow", state.flow); p.set("fade", String(state.fade)); p.set("maxMessages", String(state.maxMessages));
-      if (state.chatWidth >= 400) p.set("w", String(state.chatWidth));
-      if (state.chatHeight >= 400) p.set("h", String(state.chatHeight));
       p.set("7tv", state.use7tv ? "1" : "0"); p.set("7tvCosmetics", state.use7tvCosmetics ? "1" : "0"); p.set("7tvLive", state.use7tvLive ? "1" : "0");
       p.set("specialEvents", state.specialEvents ? "1" : "0"); p.set("bttv", state.useBttv ? "1" : "0"); p.set("ffz", state.useFfz ? "1" : "0");
       p.set("chatterino", state.useChatterino ? "1" : "0");
@@ -3011,10 +3027,14 @@
       container.dataset.replies = state.replies ? "1" : "0";
       container.dataset.hideBadges = state.hideBadges ? "1" : "0";
       container.dataset.fontOverride = state.font === "auto" ? "0" : "1";
+      container.dataset.fontWeightOverride = state.fontWeight === "auto" ? "0" : "1";
+      container.dataset.fontStyle = state.fontStyle === "italic" ? "italic" : "normal";
 
       const safeFont = sanitizeFontName(state.font);
       const rs = document.documentElement.style;
       rs.setProperty("--font-family", safeFont === "auto" ? `"Inter", "Segoe UI", sans-serif` : `"${safeFont}", "Segoe UI", sans-serif`);
+      if (state.fontWeight === "auto") rs.removeProperty("--font-weight");
+      else rs.setProperty("--font-weight", state.fontWeight);
       rs.setProperty("--font-size", `${state.size}px`);
       rs.setProperty("--emote-size", `${state.emoteSize}em`);
       rs.setProperty("--badge-size", `${state.badgeSize}em`);
@@ -3045,26 +3065,11 @@
       const tObj = THEMES.find((x) => x.id === state.theme) || THEMES[0];
       $("themeInfo").textContent = `Стиль: ${tObj.name}`;
 
-      const cw = Number(state.chatWidth) || 0;
-      const ch = Number(state.chatHeight) || 0;
-      document.body.dataset.customW = cw >= 400 ? "1" : "0";
-      document.body.dataset.customH = ch >= 400 ? "1" : "0";
-      if (cw >= 400) rs.setProperty("--chat-w", `${cw}px`);
-      else rs.removeProperty("--chat-w");
-      if (ch >= 400) rs.setProperty("--chat-h", `${ch}px`);
-      else rs.removeProperty("--chat-h");
-
       const hintEl = $("obsSizeHint");
+      hintEl.textContent = `Рекомендуемый размер источника «Браузер» в OBS для стиля «${tObj.name}»: `;
       const hintCode = document.createElement("code");
-      if (cw >= 400 || ch >= 400) {
-        hintEl.textContent = "Заданный размер чата в ссылке: ";
-        hintCode.textContent = `${cw >= 400 ? cw : "авто"} × ${ch >= 400 ? ch : "авто"}`;
-        hintEl.append(hintCode, " px (такой же размер можно указать в источнике «Браузер» в OBS).");
-      } else {
-        hintEl.textContent = `Рекомендуемый размер источника «Браузер» в OBS для стиля «${tObj.name}»: `;
-        hintCode.textContent = tObj.sizeHint;
-        hintEl.append(hintCode, ".");
-      }
+      hintCode.textContent = tObj.sizeHint;
+      hintEl.append(hintCode, ".");
 
       const hasChannel = Boolean(state.channel);
       $("exportChannelStatus").textContent = hasChannel ? `#${state.channel}` : "не указан";
@@ -3096,6 +3101,8 @@
         ensureCustomFontOption(state.font, `Свой: ${state.font}`);
       }
       $("font").value = state.font;
+      $("fontWeight").value = state.fontWeight;
+      $("fontStyle").value = state.fontStyle;
       $("customFontUrl").value = state.fontUrl;
       $("size").value = state.size;
       $("emoteSize").value = state.emoteSize;
@@ -3112,8 +3119,6 @@
       $("animSpeed").value = state.animSpeed;
       $("fade").value = state.fade;
       $("maxMessages").value = state.maxMessages;
-      $("chatWidth").value = state.chatWidth >= 400 ? state.chatWidth : "";
-      $("chatHeight").value = state.chatHeight >= 400 ? state.chatHeight : "";
       $("use7tv").checked = state.use7tv;
       $("use7tvCosmetics").checked = state.use7tvCosmetics;
       $("use7tvLive").checked = state.use7tvLive;
@@ -3948,6 +3953,8 @@
         $(id).addEventListener("input", (e) => { state[key] = parse(e.target.value); applyVisuals(); if (after) after(); });
       };
       onInput("font", "font", sanitizeFontName);
+      onInput("fontWeight", "fontWeight", (v) => VALID_FONT_WEIGHTS.has(v) ? v : "auto");
+      onInput("fontStyle", "fontStyle", (v) => VALID_FONT_STYLES.has(v) ? v : "normal");
       onInput("size", "size", (v) => clamp(v, 11, 42, 18));
       onInput("emoteSize", "emoteSize", (v) => clamp(v, 1, 2.6, 1.5));
       onInput("badgeSize", "badgeSize", (v) => clamp(v, 0.7, 1.6, 1.0));
@@ -3967,8 +3974,6 @@
       onInput("animSpeed", "animSpeed", (v) => clamp(v, 0.14, 0.9, 0.36));
       onInput("fade", "fade", (v) => clamp(v, 0, 300, 0), rescheduleAllFadesFromNow);
       onInput("maxMessages", "maxMessages", (v) => clamp(v, 5, 150, 40), rerenderHistory);
-      onInput("chatWidth", "chatWidth", (v) => { const n = Number(v); return !n || n <= 0 ? 0 : clamp(Math.round(n), 400, 1920, 0); });
-      onInput("chatHeight", "chatHeight", (v) => { const n = Number(v); return !n || n <= 0 ? 0 : clamp(Math.round(n), 400, 1920, 0); });
       onInput("extraBots", "extraBots", (v) => String(v || "").slice(0, 600), rerenderHistory);
       $("customCss").addEventListener("input", (e) => {
         const res = sanitizeCustomCss(e.target.value);
