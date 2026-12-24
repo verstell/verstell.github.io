@@ -183,7 +183,7 @@ const RES = 4;        // ширина одной колонки сугроба, 
 let W = 0, H = 0, DPR = 1;
 let S = 1;            // множитель масштаба = H / CONFIG.scaleRef
 let prevS = 1;
-let start = 0, last = 0, time = 0, cycleTime = 3, frame = 0, fpsAcc = 0; // старт с короткого снегопада
+let start = 0, last = 0, lastTick = 0, time = 0, cycleTime = 3, frame = 0, fpsAcc = 0; // старт с короткого снегопада
 let curSnowDur = CONFIG.snowDuration;
 let curCycleLen = CONFIG.cycleLength;
 function pickNextSnowCycle(randomize) {
@@ -4141,8 +4141,8 @@ function isSceneIdle() {
 function frameLoop(now) {
  requestAnimationFrame(frameLoop);
 
- if (document.hidden) { last = now; fpsAcc = 0; return; }
- if (!start) { start = now; last = now; fpsLast = now; }
+ if (document.hidden) { last = now; lastTick = now; fpsAcc = 0; return; }
+ if (!start) { start = now; last = now; lastTick = now; fpsLast = now; }
  const rawMs = now - last;
  last = now;
 
@@ -4155,11 +4155,15 @@ function frameLoop(now) {
   fpsAcc += rawMs;
   const interval = 1000 / targetFps;
   if (fpsAcc < interval - 0.5) return;
-  const dtCap = Math.min(fpsAcc / 1000, idle ? 0.12 : 0.05);
   fpsAcc = Math.max(0, Math.min(fpsAcc - interval, interval));
-  tick(dtCap, now);
+  const dt = clamp((now - lastTick) / 1000, 0, idle ? 0.12 : 0.05);
+  lastTick = now;
+  tick(dt, now);
  } else {
-  tick(clamp(rawMs / 1000, 0, 0.05), now);
+  fpsAcc = 0;
+  const dt = clamp((now - lastTick) / 1000, 0, 0.05);
+  lastTick = now;
+  tick(dt, now);
  }
 }
 
