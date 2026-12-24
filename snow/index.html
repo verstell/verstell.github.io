@@ -41,7 +41,7 @@
                         (если открыть файл с диска в обычном браузере, зимний
                         фон и справка включаются сами — для удобной проверки)
    ?demo=1            — режим автодемонстрации
-   ?finalecmd=!финал  — команда запуска финала (люк + салют)
+   ?finalecmd=!залп   — команда запуска финала (люк + салют)
    ?finaleprep=10     — подготовка люка, сек (1–180)
    ?finaleshow=60     — длительность салюта, сек (3–600)
    ?cd_finale=240     — кулдаун команды финала, сек
@@ -57,7 +57,7 @@
    - !снежок (!snowball)     — зритель кидает снежок по параболе.
    - !салют (!fireworks)     — человечек ставит коробку с салютом (5
                                вариаций; можно писать !салют 1..5).
-   - !финал (!finale)        — финальное шоу: у нижней кромки чуть
+   - !залп (!finale)         — финальное шоу: у нижней кромки чуть
                                выступает маленький люк; снег над ним
                                проваливается вниз за кадр; через 10 секунд
                                подготовки из люка стартует минутный салют
@@ -10170,7 +10170,7 @@ drawFireworkEffects = function(time) {
 /* ============================================================
    13. ФИНАЛ: маленький люк + большое салют-шоу
    ------------------------------------------------------------
-   Команда !финал (!finale), клавиша X (или API startFinale):
+   Команда !залп (!finale), клавиша X (или API startFinale):
    - у нижней кромки чуть выступает маленький стальной люк; створки
      расходятся, и снег на месте проёма проваливается вниз за кадр,
      а снег по бокам плавно сползает в воронку к люку (без резких
@@ -10191,7 +10191,7 @@ const FINALE_SPARK_CAP = 3000;
 const FINALE_FLASH_R1 = 104, FINALE_FLASH_R2 = 64, FINALE_FLASH_L1 = 0.86, FINALE_FLASH_L2 = 0.64;
 let lastFinaleTime = -999;
 
-CONFIG.twitch.finaleCommand    = CONFIG.twitch.finaleCommand    || '!финал';
+CONFIG.twitch.finaleCommand    = CONFIG.twitch.finaleCommand    || '!залп';
 CONFIG.twitch.finaleAltCommand = CONFIG.twitch.finaleAltCommand || '!finale';
 CONFIG.twitch.finaleCooldown   = Number.isFinite(CONFIG.twitch.finaleCooldown) ? CONFIG.twitch.finaleCooldown : 240;
 CONFIG.twitch.finalePrep       = Number.isFinite(CONFIG.twitch.finalePrep) ? CONFIG.twitch.finalePrep : 10;
