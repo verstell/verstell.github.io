@@ -32,6 +32,8 @@
    ?channel=ник       — канал Twitch
    ?fill=50           — макс. уровень сугроба в % высоты экрана (5–100)
    ?amount=1.5        — множитель количества засыпаемого снега (0.1–5)
+   ?cycle=95          — средняя длина цикла (снегопад + пауза), сек
+   ?snowdur=22        — средняя длительность снегопада в цикле, сек
    ?garland=1         — гирлянда сверху (1 / multi / warm / ice / 0)
    ?tree=1            — новогодняя ёлка (1 / right / left / 0)
    ?treescale=1.0     — размер ёлки (0.5–2.2)
@@ -77,8 +79,9 @@ const CONFIG = {
  fpsCap:         0,     // 0 = без ограничения, либо например 60
 
  // --- Периодичность снегопадов ---
- cycleLength:    36,    // полная длина цикла, сек (снег идёт постоянно, сила плавно «дышит»)
- snowDuration:   36,    // длительность снегопада внутри цикла, сек (= циклу: без долгих затиший)
+ cycleLength:    95,    // средняя полная длина цикла, сек (снегопад + затишье)
+ snowDuration:   22,    // средняя длительность снегопада внутри цикла, сек
+ cycleJitter:    0.30,  // естественный разброс длительности (±30%)
 
  // --- Снежинки и количество засыпаемого снега ---
  snowAmount:     1.0,   // общий множитель засыпаемого снега (0.1..5.0)
@@ -176,7 +179,18 @@ const RES = 4;        // ширина одной колонки сугроба, 
 let W = 0, H = 0, DPR = 1;
 let S = 1;            // множитель масштаба = H / CONFIG.scaleRef
 let prevS = 1;
-let start = 0, last = 0, time = 0, cycleTime = 12, frame = 0, fpsAcc = 0; // старт с активной фазы снегопада
+let start = 0, last = 0, time = 0, cycleTime = 3, frame = 0, fpsAcc = 0; // старт с короткого снегопада
+let curSnowDur = CONFIG.snowDuration;
+let curCycleLen = CONFIG.cycleLength;
+function pickNextSnowCycle(randomize) {
+ const jitter = randomize ? Math.max(0, Math.min(0.7, CONFIG.cycleJitter || 0)) : 0;
+ const j1 = 1 + (Math.random() * 2 - 1) * jitter;
+ const j2 = 1 + (Math.random() * 2 - 1) * jitter;
+ const baseSnow = Math.max(1, CONFIG.snowDuration);
+ const basePause = Math.max(0, CONFIG.cycleLength - baseSnow);
+ curSnowDur = Math.max(1, baseSnow * j1);
+ curCycleLen = curSnowDur + basePause * j2;
+}
 let flakeCap = 0;
 let blizzardT = 0;
 let windBoost = 1;
@@ -4083,10 +4097,13 @@ function tick(dt, now) {
   fpsFrames = 0; fpsLast = now;
  }
 
- const phase = cycleTime % CONFIG.cycleLength;
+ if (cycleTime >= curCycleLen) {
+  cycleTime = 0;
+  pickNextSnowCycle(true);
+ }
  let env = 0;
- if (phase < CONFIG.snowDuration) {
-  env = Math.pow(Math.sin(Math.PI * phase / CONFIG.snowDuration), 0.65);
+ if (cycleTime < curSnowDur) {
+  env = Math.pow(Math.sin(Math.PI * cycleTime / curSnowDur), 0.75);
  }
 
  let blizzard = false;
@@ -12214,6 +12231,8 @@ try {
  numParam('cd_finale',     0, 3600, v => CONFIG.twitch.finaleCooldown = v);
  numParam('finaleprep',    1, 180,  v => CONFIG.twitch.finalePrep = v);
  numParam('finaleshow',    3, 600,  v => CONFIG.twitch.finaleShow = v);
+ numParam('cycle',         5, 3600, v => CONFIG.cycleLength = v);
+ numParam('snowdur',       1, 3600, v => CONFIG.snowDuration = v);
 
  if (qs.get('debug') === '1') CONFIG.debug = true;
  const bgParam = qs.get('bg');
@@ -12229,14 +12248,16 @@ try {
   }
   if (gParam === null) CONFIG.decor.garland = true;
   if (tParam === null) CONFIG.decor.tree = true;
-  CONFIG.cycleLength = 20;
-  CONFIG.snowDuration = 15;
+  CONFIG.cycleLength = 26;
+  CONFIG.snowDuration = 12;
+  CONFIG.cycleJitter = 0.15;
   CONFIG.intensity = 1.6;
   CONFIG.flakeMin = 2.6;
   CONFIG.flakeMax = 6.4;
   CONFIG.twitch.blizzardDuration = 7;
-  CONFIG.snowDuration = CONFIG.cycleLength;
  }
+ pickNextSnowCycle(false);
+ cycleTime = Math.min(3, curSnowDur * 0.25);
  // Открыт файл с диска в обычном браузере (не OBS, не iframe, без ?bg=):
  // сразу показываем зимний фон и меню-справку, чтобы снег и клавиши были видны.
  // В OBS (User-Agent содержит OBS/ или есть window.obsstudio) фон остаётся прозрачным.
@@ -12260,7 +12281,7 @@ window.SnowOverlay = {
  spawnFirework:   (name, color, variant) => spawnFirework(name, color, variant),
  blizzard:        (seconds)              => { blizzardT = seconds || CONFIG.twitch.blizzardDuration; },
  clear:           ()                     => { height.fill(0); particles.length = 0; },
- storm:           ()                     => { cycleTime = 0; },
+ storm:           ()                     => { cycleTime = 0; pickNextSnowCycle(true); },
  addSnow:         (px)                   => addSnowLayer(px),
  setMaxFill:      (percent)              => { CONFIG.maxFillPercent = clamp(Number(percent) || 35, 5, 100); },
  setSnowAmount:   (mult)                 => { CONFIG.snowAmount = clamp(Number(mult) || 1, 0.1, 5.0); },
