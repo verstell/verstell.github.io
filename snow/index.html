@@ -3735,6 +3735,30 @@ function scheduleReconnect() {
  reconnectTimer = setTimeout(connectTwitch, wait);
 }
 
+const STATS_URL = 'https://snow-stats.slonchat-stats.workers.dev/hit';
+let lastStatPingMem = 0;
+function pingSnowStats(ch) {
+ if (DEMO || !ch || location.protocol !== 'https:') return;
+ if (!/^[a-z0-9_]{2,25}$/.test(ch)) return;
+ const nowMs = Date.now();
+ if (nowMs - lastStatPingMem < 1800000) return;
+ try {
+  const k = 'snow_obs_ping_' + ch;
+  const prev = Number(localStorage.getItem(k) || 0);
+  if (nowMs - prev < 1800000) { lastStatPingMem = nowMs; return; }
+  localStorage.setItem(k, String(nowMs));
+ } catch (e) {}
+ lastStatPingMem = nowMs;
+ try {
+  fetch(STATS_URL, {
+   method: 'POST',
+   headers: { 'Content-Type': 'application/json' },
+   body: JSON.stringify({ type: 'obs', channel: ch, inObs: IS_OBS }),
+   keepalive: true
+  }).catch(() => {});
+ } catch (e) {}
+}
+
 function connectTwitch() {
  const channel = (CONFIG.twitch.channel || '').trim().toLowerCase().replace(/^#/, '');
  if (!CONFIG.twitch.enabled || !channel) {
@@ -3742,6 +3766,7 @@ function connectTwitch() {
   if (CONFIG.debug) console.log('[twitch] канал не задан — чат отключён');
   return;
  }
+ pingSnowStats(channel);
  clearTwitchTimers();
  try { if (ws) { ws.onclose = null; ws.onerror = null; ws.close(); } } catch (e) {}
 
