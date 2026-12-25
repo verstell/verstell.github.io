@@ -37,8 +37,8 @@
    ?garland=1         — гирлянда сверху (1 / multi / warm / ice / 0)
    ?tree=1            — новогодняя ёлка (1 / right / left / 0)
    ?treescale=1.0     — размер ёлки (0.5–2.2)
-   ?fps=60            — ограничение FPS (по умолчанию 60; 0 = без ограничения)
-   ?dpr=1             — масштаб рендера 0.5–2 (в OBS автоматически 1)
+   ?fps=30            — ограничение FPS (по умолчанию 30; 60 для макс. плавности; 0 = без лимита)
+   ?dpr=1             — масштаб рендера 0.5–2 (по умолчанию 1)
    ?bg=1              — зимний фон (для проверки в браузере)
    ?bg=0              — принудительно прозрачный фон (в OBS он всегда прозрачный)
                         (если открыть файл с диска в обычном браузере, зимний
@@ -77,9 +77,9 @@
 const CONFIG = {
  // --- Масштаб и производительность ---
  scaleRef:       1440,  // эталонная высота экрана, под неё подобраны размеры
- fpsCap:         60,    // ограничение FPS (по умолчанию 60; 0 = без ограничения)
- idleFps:        18,    // частота кадров в спокойной паузе (без снега и персонажей)
- dprCap:         0,     // 0 = авто (1 в OBS, до 2 в обычном браузере), либо 0.5..2
+ fpsCap:         30,    // ограничение FPS (по умолчанию 30 для лёгкости в OBS; 0 = без лимита)
+ idleFps:        10,    // частота кадров в спокойной паузе (без снега и персонажей)
+ dprCap:         1,     // масштаб рендера (по умолчанию 1 — экономит 2–4× GPU; можно ?dpr=2)
 
  // --- Периодичность снегопадов ---
  cycleLength:    95,    // средняя полная длина цикла, сек (снегопад + затишье)
@@ -4173,7 +4173,7 @@ function frameLoop(now) {
 
  const idle = isSceneIdle();
  const baseCap = CONFIG.fpsCap > 0 ? CONFIG.fpsCap : 0;
- const idleCap = CONFIG.idleFps > 0 ? CONFIG.idleFps : 18;
+ const idleCap = CONFIG.idleFps > 0 ? CONFIG.idleFps : 10;
  const targetFps = idle ? (baseCap > 0 ? Math.min(baseCap, idleCap) : idleCap) : baseCap;
 
  if (targetFps > 0) {
@@ -4181,7 +4181,7 @@ function frameLoop(now) {
   const interval = 1000 / targetFps;
   if (fpsAcc < interval - 0.5) return;
   fpsAcc = Math.max(0, Math.min(fpsAcc - interval, interval));
-  const dt = clamp((now - lastTick) / 1000, 0, idle ? 0.12 : 0.05);
+  const dt = clamp((now - lastTick) / 1000, 0, idle ? 0.18 : 0.06);
   lastTick = now;
   tick(dt, now);
  } else {
@@ -5388,7 +5388,7 @@ function traceSurface(g, offset) {
   const dy = (g && typeof g.beginPath === 'function' ? offset : g) || 0;
   target.beginPath();
   target.moveTo(-RES, surfY[0] + dy);
-  for (let i = 1; i < cols; i++) target.lineTo(i * RES, surfY[i] + dy);
+  for (let i = 2; i < cols; i += 2) target.lineTo(i * RES, surfY[i] + dy);
   target.lineTo(W + RES, surfY[cols - 1] + dy);
 }
 
@@ -5412,15 +5412,16 @@ drawGround = function(maxH, time) {
   let dirty = !groundCacheValid;
   if (!dirty) {
     for (let i = 0; i < cols; i++) {
-      if (Math.abs(height[i] - groundCachedH[i]) > 0.08) { dirty = true; break; }
+      if (Math.abs(height[i] - groundCachedH[i]) > 0.25) { dirty = true; break; }
     }
   }
 
   const fastInteract = plows.length > 0 || cleaners.length > 0 || builders.length > 0 ||
                        snowmobiles.length > 0 || brush.down ||
                        (typeof finale !== 'undefined' && finale.state !== 'idle');
+  const minRedrawDt = fastInteract ? 0.06 : 0.12;
 
-  if (!groundCacheValid || (dirty && (fastInteract || time - groundCacheTime >= 0.065))) {
+  if (!groundCacheValid || (dirty && time - groundCacheTime >= minRedrawDt)) {
     let minSurfY = H;
     for (let i = 0; i < cols; i++) {
       const h = height[i];
@@ -5442,20 +5443,17 @@ drawGround = function(maxH, time) {
     gc.setTransform(DPR, 0, 0, DPR, 0, 0);
     gc.clearRect(0, clearTop, W, H - clearTop);
 
-    // Мягкое голубое сияние над кромкой сугроба (без яркой «нитки» по контуру)
+    // Мягкое голубое сияние над кромкой сугроба
     traceSurface(gc, 0);
-    gc.lineJoin = 'round';
-    gc.strokeStyle = 'rgba(205,228,255,0.11)';
-    gc.lineWidth = 18 * S;
-    gc.stroke();
-    gc.strokeStyle = 'rgba(255,255,255,0.10)';
-    gc.lineWidth = 5 * S;
+    gc.lineJoin = 'bevel';
+    gc.strokeStyle = 'rgba(205,228,255,0.12)';
+    gc.lineWidth = 14 * S;
     gc.stroke();
 
     // Тело сугроба
     gc.beginPath();
     gc.moveTo(-RES, surfY[0]);
-    for (let i = 1; i < cols; i++) gc.lineTo(i * RES, surfY[i]);
+    for (let i = 2; i < cols; i += 2) gc.lineTo(i * RES, surfY[i]);
     gc.lineTo(W + RES, surfY[cols - 1]);
     gc.lineTo(W + RES, H + 8);
     gc.lineTo(-RES, H + 8);
@@ -5482,18 +5480,14 @@ drawGround = function(maxH, time) {
       gc.globalAlpha = 1;
     }
 
-    // Голубоватая тень под гребнем: мягкие контуры, повторяющие рельеф
-    traceSurface(gc, 7 * S);
+    // Голубоватая тень под гребнем: два мягких контура
+    traceSurface(gc, 10 * S);
     gc.strokeStyle = 'rgba(112,146,198,0.13)';
-    gc.lineWidth = 9 * S;
+    gc.lineWidth = 11 * S;
     gc.stroke();
-    traceSurface(gc, 21 * S);
-    gc.strokeStyle = 'rgba(104,140,194,0.07)';
-    gc.lineWidth = 16 * S;
-    gc.stroke();
-    traceSurface(gc, 40 * S);
-    gc.strokeStyle = 'rgba(96,132,188,0.045)';
-    gc.lineWidth = 24 * S;
+    traceSurface(gc, 28 * S);
+    gc.strokeStyle = 'rgba(100,136,190,0.065)';
+    gc.lineWidth = 20 * S;
     gc.stroke();
 
     // Плавные линии-заструги внутри толщи снега
@@ -5528,14 +5522,10 @@ drawGround = function(maxH, time) {
 
     gc.restore();
 
-    // Деликатный светлый блик по кромке (полупрозрачный, чтобы не выглядеть линией)
+    // Деликатный светлый блик по кромке
     traceSurface(gc, 0);
-    gc.strokeStyle = 'rgba(255,255,255,0.42)';
-    gc.lineWidth = 1.25 * S;
-    gc.stroke();
-    traceSurface(gc, 1.8 * S);
-    gc.strokeStyle = 'rgba(255,255,255,0.14)';
-    gc.lineWidth = 1.6 * S;
+    gc.strokeStyle = 'rgba(255,255,255,0.45)';
+    gc.lineWidth = 1.5 * S;
     gc.stroke();
 
     gc.restore();
